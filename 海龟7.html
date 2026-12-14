@@ -1,0 +1,4111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=08396280-b6dc-434e-ae9d-b52c374d1ebd
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海龟救助站 · 亲手照顾受伤的海龟</title>
+<meta name="description" content="模拟海龟保护基地的露天护理池:按体型分池、排水刷洗、按体型喂食、为受伤海龟上药,认识海龟、了解保护知识。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A2%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   海龟救助站 · 样式表
+   ============================================================ */
+
+/* ---------- 基础 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ocean-900: #0b3d4c;
+  --ocean-800: #0d4d5e;
+  --ocean-700: #0e5a6b;
+  --ocean-600: #11788d;
+  --ocean-500: #1296a8;
+  --ocean-400: #2fb0c2;
+  --ocean-300: #4fc3cf;
+  --ocean-200: #9bdee8;
+  --ocean-100: #d9f1f4;
+  --ocean-50: #eef9fa;
+  --coral: #ff8f70;
+  --coral-deep: #f76f4d;
+  --sun: #ffd166;
+  --ink: #173a4a;
+  --text: #33475b;
+  --muted: #5b7f8a;
+  --line: #d7e8ec;
+  --card: #ffffff;
+  --shadow: 0 10px 30px rgba(11, 61, 76, .10);
+  --shadow-lg: 0 18px 44px rgba(11, 61, 76, .16);
+  --radius: 18px;
+}
+
+html { scroll-behavior: smooth; }
+
+:root { --font-px: "Zpix", "SimSun", "NSimSun", "Fusion Pixel 12px Proportional SC", "SimHei", monospace; }
+
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: #eef9fa;
+  line-height: 1.6;
+}
+
+/* 像素风:关闭抗锯齿,所有 SVG 图形呈现像素描边 */
+svg { shape-rendering: crispEdges; }
+svg text, .brand, .hero h1, .hero h1 span, .section h2, .chip, .badge,
+.tool-text strong, .food-btn, .species-names h3, .story-head h3,
+.modal-info h3, .celebration-card h3, .food-panel-title, .species-link {
+  font-family: var(--font-px);
+}
+
+main { max-width: 1120px; margin: 0 auto; padding: 0 20px 40px; }
+
+svg text { font-family: inherit; }
+
+:focus-visible { outline: 3px solid var(--ocean-300); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--ocean-900); color: #fff; padding: 10px 18px;
+  border-radius: 0 0 12px 0; z-index: 999;
+}
+.skip-link:focus { left: 0; }
+
+/* ---------- 页头 ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 28px;
+  background: rgba(255, 255, 255, .86);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-size: 1.15rem; font-weight: 800; color: var(--ocean-900); text-decoration: none; white-space: nowrap; }
+.brand .logo { margin-right: 4px; }
+.site-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.site-nav a {
+  padding: 8px 14px; border-radius: 999px;
+  color: var(--ocean-800); font-weight: 600; font-size: .95rem; text-decoration: none;
+  transition: background .2s, color .2s;
+}
+.site-nav a:hover { background: var(--ocean-100); color: var(--ocean-700); }
+
+/* ---------- 欢迎区 ---------- */
+.hero { text-align: center; padding: 52px 12px 34px; }
+.hero h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); color: var(--ocean-900); margin-bottom: 12px; }
+.hero h1 span { color: var(--ocean-500); }
+.hero p { font-size: 1.06rem; max-width: 640px; margin: 0 auto 18px; }
+.hero-chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
+.hero-chips b { color: var(--ocean-700); }
+
+.chip {
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 14px; font-size: .92rem; font-weight: 600;
+  box-shadow: 0 2px 8px rgba(11, 61, 76, .06);
+}
+
+.cta-btn {
+  display: inline-block; padding: 13px 30px; border-radius: 8px;
+  background: var(--ocean-600);
+  color: #fff; font-weight: 700; text-decoration: none;
+  box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s;
+}
+.cta-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+/* ---------- 场景 ---------- */
+.scene-section { scroll-margin-top: 80px; }
+.scene-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 6px);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.scene-wrap { position: relative; user-select: none; }
+#sceneSvg { display: block; width: 100%; height: auto; }
+
+/* 工具栏 */
+.toolbar {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 14px 18px; border-top: 1px solid var(--line); background: #fbfefe;
+}
+.tools { display: flex; gap: 10px; }
+.tool-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-radius: 14px;
+  border: 2px solid var(--line); background: #fff; cursor: pointer;
+  text-align: left; font-family: inherit; transition: border-color .18s, transform .18s, box-shadow .18s;
+}
+.tool-btn:hover:not(:disabled) { border-color: var(--ocean-300); transform: translateY(-2px); }
+.tool-btn:disabled { opacity: .55; cursor: not-allowed; }
+.tool-btn.active {
+  border-color: var(--ocean-500); background: var(--ocean-50);
+  box-shadow: 0 6px 16px rgba(18, 150, 168, .18); transform: translateY(-2px);
+}
+.tool-icon { font-size: 1.6rem; }
+.tool-text { display: flex; flex-direction: column; line-height: 1.25; }
+.tool-text strong { color: var(--ocean-900); font-size: .98rem; }
+.tool-text small { color: var(--muted); font-size: .78rem; }
+.tool-hint { flex: 1; min-width: 220px; color: var(--muted); font-size: .92rem; }
+.progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- 场景内的 SVG 动画 ---------- */
+/* 海龟:游动(上下浮动) */
+.turtle { cursor: pointer; outline: none; }
+.bob { animation: bob var(--dur, 3.4s) ease-in-out infinite; animation-delay: var(--delay, 0s); }
+.bob.static { animation: none; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* 前鳍划水:两帧像素动画(平移保持像素对齐) */
+.pflap1, .pflap2 { animation: flapSwap 1.6s steps(1, end) infinite; }
+.pflap2 { animation-direction: reverse; }
+@keyframes flapSwap {
+  0%, 40% { opacity: 1; }
+  41%, 100% { opacity: 0; }
+}
+
+/* 眨眼(像素帧) */
+.eyelid { animation: blink 4.6s steps(1, end) infinite; }
+@keyframes blink {
+  0%, 90% { opacity: 0; }
+  93%, 96% { opacity: 1; }
+  99%, 100% { opacity: 0; }
+}
+
+/* 悬停高亮(用滤镜,保持像素对齐) */
+.hoverable { transition: filter .22s ease; }
+.turtle:hover .hoverable { filter: brightness(1.1); }
+
+/* 待照顾提示圈(第 2 步启用) */
+.ring { opacity: 0; }
+.turtle.targetable .ring { animation: ringPulse 1.1s ease-in-out infinite; }
+@keyframes ringPulse {
+  0%, 100% { opacity: .15; }
+  50% { opacity: .85; }
+}
+
+/* 水面波纹 */
+.wave { animation: waveShift var(--dur, 5s) linear infinite; }
+.wave1 { --dur: 5s; }
+.wave2 { --dur: 7s; }
+@keyframes waveShift { to { transform: translateX(-80px); } }
+
+/* 海草摇摆 */
+.kelp { transform-box: fill-box; transform-origin: 50% 100%; animation: kelpSway var(--dur, 3.2s) ease-in-out infinite alternate; }
+@keyframes kelpSway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+/* 小鱼游动 */
+.fish { transform-box: fill-box; animation: fishSwim var(--dur, 5s) ease-in-out infinite; }
+@keyframes fishSwim {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(46px); }
+}
+
+/* 环境气泡 */
+.amb-bubble { transform-box: fill-box; animation: bubbleUp var(--dur, 5s) linear infinite; animation-delay: var(--delay, 0s); }
+@keyframes bubbleUp {
+  from { transform: translateY(0); opacity: .75; }
+  to { transform: translateY(-260px); opacity: 0; }
+}
+
+/* ---------- 通用板块 ---------- */
+.section { padding: 56px 0 10px; scroll-margin-top: 80px; }
+.section h2 { font-size: clamp(1.5rem, 3vw, 2rem); color: var(--ocean-900); text-align: center; margin-bottom: 8px; }
+.section-sub { text-align: center; color: var(--muted); margin: 0 auto 30px; max-width: 640px; }
+
+.placeholder-note {
+  border: 2px dashed var(--line); border-radius: 14px; padding: 22px;
+  text-align: center; color: var(--muted); background: #fbfefe;
+  max-width: 760px; margin: 0 auto;
+}
+
+/* 卡片网格与卡片(第 3 步使用) */
+.species-grid, .action-grid, .story-grid { display: grid; gap: 18px; }
+.species-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.action-grid { grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); }
+.story-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+
+.species-card, .action-card, .story-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  transition: transform .2s, box-shadow .2s;
+}
+.species-card:hover, .action-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+
+.species-card { padding: 18px; }
+.species-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.species-emoji {
+  flex: 0 0 52px; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--ocean-100); display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+}
+.species-names { flex: 1; min-width: 0; }
+.species-names h3 { color: var(--ocean-900); font-size: 1.06rem; }
+.species-names .latin { font-size: .78rem; font-style: italic; color: var(--muted); }
+.species-facts { list-style: none; display: grid; gap: 6px; font-size: .88rem; margin-bottom: 12px; }
+.species-fact-box {
+  background: #fff8e8; border: 1px dashed #eacd80; border-radius: 12px;
+  padding: 10px 12px; font-size: .88rem; color: #7a5b1e;
+}
+.species-link {
+  display: block; width: 100%; margin-top: 12px; padding: 8px 12px;
+  border: 2px solid var(--ocean-200); background: var(--ocean-50); border-radius: 8px;
+  color: var(--ocean-700); font-weight: 700; font-size: .88rem; cursor: pointer;
+  font-family: inherit; transition: .18s;
+}
+.species-link:hover { border-color: var(--ocean-400); transform: translateY(-1px); }
+
+.action-card { padding: 20px; }
+.action-card .action-icon { font-size: 2rem; display: block; margin-bottom: 8px; }
+.action-card h3 { color: var(--ocean-900); font-size: 1.02rem; margin-bottom: 6px; }
+.action-card p { font-size: .9rem; color: var(--text); }
+
+.story-card { display: flex; gap: 14px; padding: 18px; position: relative; }
+.story-portrait {
+  flex: 0 0 116px; height: 96px; border-radius: 14px;
+  background: linear-gradient(180deg, var(--ocean-100), #eaf7f8);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.story-portrait svg { width: 108px; height: auto; }
+.story-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.story-head h3 { color: var(--ocean-900); font-size: 1.08rem; }
+.species-chip { font-size: .78rem !important; padding: 4px 10px !important; }
+.story-date { color: var(--muted); font-size: .82rem; margin-bottom: 6px; }
+.story-text { font-size: .9rem; line-height: 1.65; margin-bottom: 8px; }
+.story-need { font-size: .86rem; color: var(--ocean-700); }
+.story-need.ok { color: #1f8a4c; }
+.story-card .badge { position: absolute; top: 12px; right: 12px; }
+.story-card.flash { animation: cardFlash 1.4s ease 1; }
+@keyframes cardFlash {
+  0%, 100% { box-shadow: var(--shadow); }
+  30% { box-shadow: 0 0 0 4px rgba(255, 209, 102, .8), var(--shadow-lg); }
+}
+
+/* 状态徽章 */
+.badge { font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: .3px; white-space: nowrap; }
+.badge.cr { background: #fdeaea; color: #d23238; }
+.badge.en { background: #fdf0e3; color: #e06600; }
+.badge.vu { background: #fdf7dd; color: #b68a00; }
+.badge.dd { background: #eef1f3; color: #5c6d78; }
+.badge.pending { background: #fff3dd; color: #b57200; }
+.badge.healthy { background: #e3f5ea; color: #1f8a4c; }
+
+/* 冷知识条(第 3 步使用) */
+.fact-strip { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 0 0 30px; }
+.fact-strip .chip { background: var(--ocean-50); border-color: var(--ocean-200); font-weight: 500; }
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+  text-align: center; padding: 34px 20px 44px;
+  color: var(--muted); font-size: .88rem;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, transparent, rgba(18, 150, 168, .08));
+}
+.site-footer p + p { margin-top: 4px; font-size: .8rem; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 720px) {
+  .site-header { padding: 10px 14px; gap: 8px; }
+  .brand { font-size: 1.02rem; }
+  .site-nav a { padding: 7px 10px; font-size: .88rem; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .tool-hint { text-align: center; }
+  .progress { justify-content: center; }
+  .scene-hint { max-width: 200px; font-size: .8rem; }
+  .story-card { flex-direction: column; }
+  .story-portrait { flex: none; height: 110px; }
+}
+
+@media (max-width: 520px) {
+  .modal-top { flex-direction: column; align-items: center; }
+  .modal-portrait { flex: none; width: 100%; height: 150px; }
+}
+
+/* ---------- 玩法提示卡 ---------- */
+.scene-hint {
+  position: absolute; top: 14px; left: 14px; z-index: 10;
+  background: rgba(255, 255, 255, .94); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow); padding: 12px 16px;
+  font-size: .85rem; color: var(--text); max-width: 240px;
+  transition: opacity .3s;
+}
+.scene-hint.hidden { opacity: 0; pointer-events: none; }
+.scene-hint-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+.scene-hint-head strong { color: var(--ocean-900); }
+.hint-close { border: none; background: none; cursor: pointer; color: var(--muted); font-size: .95rem; padding: 2px 4px; }
+.hint-close:hover { color: var(--ocean-700); }
+.scene-hint ol { margin: 0; padding-left: 18px; }
+
+/* ---------- 工具光标 ---------- */
+#sceneSvg.tool-brush, #sceneSvg.tool-brush .turtle { cursor: var(--cursor-brush, pointer); }
+#sceneSvg.tool-med, #sceneSvg.tool-med .turtle { cursor: var(--cursor-med, pointer); }
+
+/* ---------- 排水与水体(每个池子一个水体,下沉距离用 --drain) ---------- */
+.water-body { transition: transform 1.4s cubic-bezier(.5, 0, .3, 1); }
+#sceneSvg.drained .water-body { transform: translateY(var(--drain, 270px)); }
+.sink { transition: transform 1.4s cubic-bezier(.5, 0, .3, 1); }
+#sceneSvg.drained .sink { transform: translate(var(--sx, 0px), var(--sink, 0px)); }
+#sceneSvg.drained .bob { animation: none; transform: none; }
+#sceneSvg.drained .pflap1 { animation: none; opacity: 1; }
+#sceneSvg.drained .pflap2 { animation: none; opacity: 0; }
+.tag { transition: opacity .5s; }
+#sceneSvg.drained .tag { opacity: 0; }
+
+/* ---------- 藻类斑点 ---------- */
+.algae-spot { cursor: pointer; transition: opacity .5s ease; }
+.algae-spot.fading { opacity: 0; }
+.spot-ring { fill: none; stroke: #ffd166; stroke-width: 5; opacity: 0; }
+#sceneSvg .algae-spot.targetable .spot-ring { animation: ringPulse 1.1s ease-in-out infinite; }
+.water-btn { border-style: dashed; }
+
+/* ---------- 放归与拖动 ---------- */
+#sceneSvg.tool-release, #sceneSvg.tool-release .turtle { cursor: var(--cursor-release, pointer); }
+.turtle.release-ready .ring { stroke: #4fc3cf; animation: ringPulse 1.6s ease-in-out infinite; }
+.swim-away { transition: transform 2s ease-in, opacity 2s ease-in; }
+.swim-away.go { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+.badge.release { background: #e3f2f9; color: #0e7490; }
+.turtle { cursor: grab; touch-action: none; }
+.turtle.dragging { cursor: grabbing; }
+.turtle.dragging .bob { animation: none; }
+
+/* ---------- Take Action 问卷 ---------- */
+.site-nav a.nav-take-action { background: var(--coral-deep); color: #fff; }
+.site-nav a.nav-take-action:hover { background: var(--coral); color: #fff; }
+.action-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: var(--ocean-900); color: #fff; border-radius: 14px;
+  padding: 20px 24px; margin-bottom: 22px;
+}
+.action-banner h3 { font-family: var(--font-px); font-size: 1.15rem; margin-bottom: 4px; }
+.action-banner p { font-size: .92rem; opacity: .85; }
+.quiz-card { max-width: 620px; }
+.quiz-bar { height: 10px; background: var(--ocean-100); border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+.quiz-bar-fill { height: 100%; background: var(--ocean-500); width: 20%; transition: width .25s; }
+.quiz-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.quiz-count { font-family: var(--font-px); color: var(--muted); font-size: .9rem; }
+.quiz-head h3 { font-family: var(--font-px); color: var(--ocean-900); font-size: 1.2rem; }
+.quiz-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.quiz-chip {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px;
+  background: #fff; cursor: pointer; font-size: .95rem; color: var(--text);
+  font-family: inherit; transition: .15s;
+}
+.quiz-chip:hover { border-color: var(--ocean-300); }
+.quiz-chip.selected { border-color: var(--ocean-500); background: var(--ocean-50); font-weight: 700; color: var(--ocean-900); }
+.quiz-chip-icon { font-size: 1.3rem; }
+.quiz-btns { display: flex; justify-content: space-between; gap: 12px; }
+.quiz-nav.back {
+  border: 2px solid var(--line); background: #fff; border-radius: 10px;
+  padding: 10px 18px; cursor: pointer; font-family: inherit;
+  color: var(--muted); font-size: .95rem;
+}
+.quiz-nav.back:hover { border-color: var(--ocean-300); }
+.result-card { border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; background: #fff; }
+.result-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.result-icon { font-size: 1.5rem; }
+.result-head h3 { font-family: var(--font-px); color: var(--ocean-900); font-size: 1.05rem; }
+.result-card p { font-size: .9rem; margin-bottom: 8px; }
+.match-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.match-chips .chip { font-size: .78rem; padding: 4px 10px; background: #fff8e8; border-color: #eacd80; }
+.quiz-note { font-size: .84rem; color: var(--muted); background: var(--ocean-50); border-radius: 10px; padding: 10px 12px; margin-top: 4px; }
+
+/* ---------- 真实机构机会 ---------- */
+.org-intro { text-align: center; margin: 34px 0 20px; }
+.org-intro h3 { font-family: var(--font-px); color: var(--ocean-900); font-size: 1.25rem; margin-bottom: 4px; }
+.org-intro p { color: var(--muted); font-size: .92rem; max-width: 640px; margin: 0 auto; }
+.org-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-bottom: 26px; }
+.org-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  transition: transform .2s, box-shadow .2s;
+}
+.org-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.org-top { display: flex; align-items: flex-start; gap: 12px; }
+.org-icon {
+  flex: 0 0 46px; width: 46px; height: 46px; border-radius: 12px;
+  background: var(--ocean-50); display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+}
+.org-head { flex: 1; min-width: 0; }
+.org-head h3 { color: var(--ocean-900); font-size: 1.05rem; margin-bottom: 4px; }
+.org-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.org-badges .badge { position: static; }
+.badge.org-type { background: var(--ocean-100); color: var(--ocean-800); }
+.badge.org-open { background: #e7f6e9; color: #1e7d3c; }
+.badge.org-closed { background: #eef1f3; color: #5c6d78; }
+.org-opp { font-family: var(--font-px); color: var(--ocean-700); font-size: 1rem; }
+.org-roles {
+  list-style: none; margin: 0; padding: 10px 12px;
+  background: var(--ocean-50); border-radius: 10px;
+  display: grid; gap: 4px; font-size: .86rem; color: var(--text);
+}
+.org-meta { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: .88rem; }
+.org-meta li { display: flex; gap: 8px; }
+.org-meta b { flex: 0 0 58px; color: var(--ocean-800); font-weight: 600; white-space: nowrap; }
+.org-contact-link { color: var(--ocean-600); font-weight: 600; }
+.org-verified { font-size: .78rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+/* 问卷结果里的机构匹配 */
+.org-match-head { font-family: var(--font-px); color: var(--ocean-900); font-size: 1rem; margin: 16px 0 10px; }
+.org-match-card { border: 2px solid var(--ocean-100); background: #fbfefe; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.org-match-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.org-match-top .org-icon { flex: 0 0 38px; width: 38px; height: 38px; font-size: 1.2rem; }
+.org-match-top h3 { font-size: .95rem; color: var(--ocean-900); }
+.org-match-loc { font-size: .8rem; color: var(--muted); margin: 0; }
+.org-match-card .match-chips { margin-bottom: 8px; }
+.org-match-contact { font-size: .85rem; color: var(--text); margin: 0; }
+
+/* ---------- 孵化滩 ---------- */
+.beach-turtle { cursor: pointer; }
+.mother-turtle { cursor: pointer; }
+.hatch-walk { transition: transform 1.6s cubic-bezier(.4, 0, .3, 1); }
+.hatch-walk.go { transform: translate(var(--tx), var(--ty)); }
+
+/* ---------- 喂食 ---------- */
+#sceneSvg.tool-feed, #sceneSvg.tool-feed .turtle { cursor: var(--cursor-feed, pointer); }
+.food-panel {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 11;
+  background: rgba(255, 255, 255, .95); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: var(--shadow); padding: 10px 14px;
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+.food-panel[hidden] { display: none; }
+.food-panel-close {
+  position: absolute; top: 6px; right: 8px; width: 30px; height: 30px;
+  border: 0; border-radius: 50%; background: var(--ocean-50); color: var(--muted);
+  font: 700 .9rem inherit; cursor: pointer;
+}
+.food-panel-close:hover { color: var(--ocean-800); background: var(--ocean-100); }
+.food-panel-title { font-size: .85rem; color: var(--ocean-900); font-weight: 700; margin: 0; }
+.food-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.food-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  border: 2px solid var(--line); background: #fff; border-radius: 12px;
+  padding: 6px 12px; cursor: pointer; font-family: inherit;
+  font-size: .95rem; font-weight: 700; color: var(--ocean-900); transition: .18s;
+}
+.food-btn small { font-size: .68rem; color: var(--muted); font-weight: 500; }
+.food-btn:hover { border-color: var(--ocean-300); transform: translateY(-2px); }
+.food-btn.active { border-color: var(--coral); background: #fff6f3; }
+.food-fx { transform-box: fill-box; animation: foodFall 1s ease-in forwards; }
+@keyframes foodFall {
+  0% { transform: translateY(-46px) scale(.6); opacity: 0; }
+  35% { transform: translateY(-8px) scale(1.15); opacity: 1; }
+  70% { transform: translateY(26px) scale(1); opacity: 1; }
+  100% { transform: translateY(44px) scale(.8); opacity: 0; }
+}
+
+/* ---------- 互动粒子 ---------- */
+.bubble { transform-box: fill-box; animation: bubbleRise .9s ease-out forwards; }
+@keyframes bubbleRise {
+  from { transform: translateY(0) scale(.7); opacity: .8; }
+  to { transform: translateY(-70px) scale(1.1); opacity: 0; }
+}
+.sparkle { transform-box: fill-box; transform-origin: center; animation: sparklePop .8s ease-out forwards; }
+@keyframes sparklePop {
+  0% { transform: scale(0) rotate(0); opacity: 1; }
+  70% { transform: scale(1.25) rotate(90deg); opacity: 1; }
+  100% { transform: scale(.4) rotate(180deg); opacity: 0; }
+}
+.fx-heart { transform-box: fill-box; animation: heartFloat 1.3s ease-out forwards; }
+@keyframes heartFloat { to { transform: translateY(-64px); opacity: 0; } }
+.potassium { transform-box: fill-box; transform-origin: center; animation: potassiumFade 1.5s ease forwards; }
+@keyframes potassiumFade {
+  0% { transform: scale(.3); opacity: .95; }
+  45% { transform: scale(1.1); opacity: .9; }
+  100% { transform: scale(1.05); opacity: 0; }
+}
+.wound { transition: opacity .6s ease; }
+.wound.healing { opacity: 0; }
+
+/* ---------- 照顾时的动画 ---------- */
+.turtle.wiggling .bob { animation: wiggle .4s ease-in-out infinite; }
+@keyframes wiggle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+.turtle.happy .hoverable { animation: happyJump .65s ease 1; }
+@keyframes happyJump {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-8px); }
+}
+.turtle.callout .hoverable { animation: calloutPulse .9s ease-in-out 2; }
+@keyframes calloutPulse { 50% { filter: brightness(1.3); } }
+
+/* ---------- 庆祝层 ---------- */
+.celebration {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(11, 61, 76, .45); backdrop-filter: blur(2px);
+}
+.celebration[hidden] { display: none; }
+.celebration-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.celebration-rain span {
+  position: absolute; top: -10%;
+  animation: confettiFall var(--dur, 3s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes confettiFall {
+  from { transform: translateY(-6%) rotate(0); }
+  to { transform: translateY(1080px) rotate(340deg); }
+}
+.celebration-card {
+  position: relative; background: #fff; border-radius: 20px;
+  padding: 28px 34px; text-align: center; max-width: 420px; margin: 16px;
+  box-shadow: var(--shadow-lg);
+  animation: bannerPop .5s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.celebration-emoji { font-size: 2.6rem; animation: emojiBounce 1s ease-in-out infinite; }
+.celebration-card h3 { color: var(--ocean-900); margin: 8px 0 6px; font-size: 1.35rem; }
+.celebration-card p { margin: 0 0 16px; }
+@keyframes bannerPop { from { transform: scale(.8) translateY(24px); opacity: 0; } }
+@keyframes emojiBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.btn-primary {
+  padding: 12px 26px; border: none; border-radius: 8px;
+  background: var(--coral-deep);
+  color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit;
+  box-shadow: 0 8px 18px rgba(247, 111, 77, .35); transition: transform .2s;
+}
+.btn-primary:hover { transform: translateY(-2px); }
+
+/* ---------- 档案弹窗 ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal[hidden] { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(11, 61, 76, .5); backdrop-filter: blur(3px); }
+.modal-card {
+  position: relative; background: #fff; border-radius: 20px;
+  max-width: 560px; width: 100%; max-height: 88vh; overflow: auto;
+  padding: 26px; box-shadow: var(--shadow-lg);
+  animation: modalPop .28s cubic-bezier(.2, 1.2, .4, 1) both;
+}
+.modal-close {
+  position: absolute; top: 14px; right: 14px; width: 34px; height: 34px;
+  border-radius: 50%; border: 1px solid var(--line); background: #fff;
+  cursor: pointer; font-size: 1rem; color: var(--muted);
+}
+.modal-close:hover { background: var(--ocean-50); color: var(--ocean-700); }
+.modal-top { display: flex; gap: 18px; }
+.modal-portrait {
+  flex: 0 0 170px; border-radius: 16px;
+  background: linear-gradient(180deg, var(--ocean-100), #eaf7f8);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-portrait svg { width: 158px; height: auto; }
+.modal-info { flex: 1; min-width: 0; }
+.modal-info h3 { margin: 0 0 8px; color: var(--ocean-900); font-size: 1.5rem; }
+.modal-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.fact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .9rem; }
+.modal-story { margin-top: 16px; background: #f4fbfc; border-radius: 14px; padding: 14px 16px; }
+.modal-story h4 { margin: 0 0 6px; color: var(--ocean-900); font-size: .98rem; }
+.modal-story p { margin: 0; font-size: .92rem; line-height: 1.7; }
+.modal-need { margin-top: 8px !important; font-weight: 600; color: var(--ocean-700); }
+.modal-need.ok { color: #1f8a4c; }
+.stage-note { font-size: .8rem !important; color: var(--muted); }
+.modal-sm { max-width: 420px; }
+.modal-sm h3 { font-size: 1.25rem; color: var(--ocean-900); margin-bottom: 6px; }
+.name-tip { font-size: .88rem; color: var(--muted); margin-bottom: 14px; }
+.name-input {
+  width: 100%; padding: 12px 14px; border: 2px solid var(--ocean-200); border-radius: 10px;
+  font-size: 1.05rem; font-family: inherit; color: var(--ink); margin-bottom: 14px;
+}
+.name-input:focus { outline: none; border-color: var(--ocean-500); }
+.name-confirm { width: 100%; }
+@keyframes modalPop { from { transform: scale(.94) translateY(12px); opacity: 0; } }
+
+/* ---------- 提示气泡 ---------- */
+#toasts {
+  position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+  z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center;
+  pointer-events: none;
+}
+.modal:not([hidden]) ~ #toasts { top: auto; bottom: 18px; }
+.toast {
+  background: var(--ocean-900); color: #fff; padding: 11px 20px; border-radius: 999px;
+  font-size: .92rem; box-shadow: var(--shadow-lg);
+  animation: toastIn .3s ease both, toastOut .4s ease 2.2s both;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-10px); } }
+
+body.no-scroll { overflow: hidden; }
+
+.link-btn {
+  border: none; background: none; color: var(--muted); cursor: pointer;
+  font-size: .85rem; text-decoration: underline; font-family: inherit; padding: 4px;
+}
+.link-btn:hover { color: var(--ocean-600); }
+
+/* ---------- 无障碍:减少动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ---------- 账号、机构工作台与手机快捷护理 ---------- */
+[hidden] { display: none !important; }
+.header-actions { display: flex; align-items: center; gap: 8px; position: relative; }
+.auth-btn, .account-menu button {
+  min-height: 42px; border: 2px solid var(--ocean-200); border-radius: 12px;
+  background: #fff; color: var(--ocean-800); padding: 8px 14px;
+  font: 700 .9rem/1.25 inherit; cursor: pointer;
+}
+.auth-btn:hover, .account-menu button:hover { border-color: var(--ocean-400); background: var(--ocean-50); }
+.account-wrap { position: relative; }
+.account-menu {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 90;
+  width: min(260px, calc(100vw - 28px)); padding: 12px;
+  border: 1px solid var(--line); border-radius: 16px; background: #fff;
+  box-shadow: var(--shadow-lg);
+}
+.account-menu[hidden] { display: none; }
+.account-menu-head { padding: 2px 4px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.account-menu-head strong, .account-menu-head small { display: block; }
+.account-menu-head strong { color: var(--ocean-900); }
+.account-menu-head small { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.account-menu button { display: block; width: 100%; border: 0; text-align: left; padding: 10px 8px; background: transparent; }
+.account-menu button[hidden] { display: none; }
+.account-menu button.danger { color: #a53d3d; }
+
+.org-portal-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 22px 24px; margin: 8px 0 26px;
+  border-radius: 18px; color: #fff;
+  background: linear-gradient(120deg, var(--ocean-900), var(--ocean-600));
+  box-shadow: var(--shadow);
+}
+.org-portal-cta h3 { font-family: var(--font-px); font-size: 1.15rem; margin-bottom: 3px; }
+.org-portal-cta p { opacity: .86; font-size: .9rem; }
+.org-portal-cta .btn-primary { flex: none; background: var(--sun); color: var(--ocean-900); box-shadow: none; }
+.badge.org-managed { background: #eef7ff; color: #24618a; }
+
+.mobile-care { display: none; }
+
+.modal-card.auth-card { max-width: 500px; padding: 30px; }
+.auth-heading { text-align: center; padding: 4px 30px 18px; }
+.auth-logo { display: inline-grid; place-items: center; width: 58px; height: 58px; margin-bottom: 8px; border-radius: 18px; background: var(--ocean-50); font-size: 2rem; }
+.auth-heading h3 { color: var(--ocean-900); font-family: var(--font-px); font-size: 1.35rem; }
+.auth-heading p { color: var(--muted); font-size: .88rem; }
+.auth-tabs, .role-switch { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.auth-tabs { padding: 4px; margin-bottom: 18px; border-radius: 14px; background: var(--ocean-50); }
+.auth-tabs button, .role-switch button {
+  min-height: 44px; border: 2px solid transparent; border-radius: 10px;
+  background: transparent; color: var(--muted); font: 700 .92rem inherit; cursor: pointer;
+}
+.auth-tabs button.active, .role-switch button.active { border-color: var(--ocean-200); background: #fff; color: var(--ocean-900); box-shadow: 0 3px 10px rgba(11,61,76,.08); }
+.auth-form { display: grid; gap: 13px; }
+.form-field { display: grid; gap: 6px; }
+.form-field > label, .form-label { color: var(--ocean-900); font-size: .86rem; font-weight: 700; }
+.field-help { color: var(--muted); font-size: .76rem; font-weight: 400; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; min-height: 46px; padding: 11px 13px;
+  border: 2px solid var(--ocean-100); border-radius: 11px;
+  background: #fff; color: var(--ink); font: inherit; font-size: .95rem;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none; border-color: var(--ocean-500); box-shadow: 0 0 0 3px rgba(18,150,168,.12);
+}
+.form-textarea { min-height: 104px; resize: vertical; line-height: 1.55; }
+.form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.form-actions { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
+.form-actions .btn-primary { flex: 1; min-width: 150px; }
+.form-secondary {
+  min-height: 44px; padding: 10px 16px; border: 2px solid var(--line);
+  border-radius: 10px; background: #fff; color: var(--ocean-800);
+  font: 700 .9rem inherit; cursor: pointer;
+}
+.demo-note { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #fff8e8; color: #73571d; font-size: .78rem; line-height: 1.6; }
+
+.org-dashboard-card { max-width: 1020px; width: 100%; padding: 26px; }
+.org-dash-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-right: 36px; margin-bottom: 18px; }
+.org-dash-head .eyebrow { color: var(--ocean-600); font-size: .8rem; font-weight: 800; letter-spacing: .05em; }
+.org-dash-head h3 { color: var(--ocean-900); font-family: var(--font-px); font-size: 1.45rem; margin: 2px 0; }
+.org-dash-head p { color: var(--muted); font-size: .88rem; }
+.org-dashboard-layout { display: grid; grid-template-columns: minmax(250px, .85fr) minmax(360px, 1.2fr); gap: 20px; align-items: start; }
+.org-manage-panel, .org-activity-form { border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: #fbfefe; }
+.org-manage-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.org-manage-top h4, .org-activity-form h4 { color: var(--ocean-900); font-family: var(--font-px); font-size: 1rem; }
+.mini-primary {
+  min-height: 38px; padding: 7px 11px; border: 0; border-radius: 9px;
+  background: var(--ocean-600); color: #fff; font: 700 .82rem inherit; cursor: pointer;
+}
+.org-manage-list { display: grid; gap: 9px; max-height: 440px; overflow: auto; }
+.org-manage-item { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.org-manage-item h5 { color: var(--ocean-900); font-size: .92rem; margin-bottom: 3px; }
+.org-manage-item p { color: var(--muted); font-size: .78rem; margin-bottom: 8px; }
+.org-manage-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.org-manage-actions button { min-height: 34px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ocean-700); font: 600 .78rem inherit; cursor: pointer; }
+.org-manage-actions button.danger { color: #a53d3d; }
+.org-empty { color: var(--muted); font-size: .86rem; line-height: 1.7; padding: 14px 8px; text-align: center; }
+.org-activity-form { display: grid; gap: 12px; }
+.org-activity-form[hidden] { display: none; }
+.form-status { min-height: 20px; color: var(--ocean-700); font-size: .82rem; }
+
+.touch-target { pointer-events: all; }
+
+@media (max-width: 820px) {
+  .site-header {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center; padding: 9px 14px 7px; gap: 6px 10px;
+  }
+  .brand { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; }
+  .site-nav {
+    grid-column: 1 / -1; width: calc(100vw - 28px);
+    overflow-x: auto; flex-wrap: nowrap; gap: 2px; padding: 1px 0 3px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav a { flex: none; min-height: 40px; display: inline-flex; align-items: center; padding: 7px 6px; font-size: .8rem; }
+  .nav-emoji { display: none; }
+  .header-actions { grid-column: 2; grid-row: 1; }
+  .auth-btn { min-height: 40px; padding: 7px 11px; font-size: .84rem; }
+  main { padding: 0 13px 34px; }
+  .hero { padding: 34px 5px 24px; }
+  .hero p { font-size: .96rem; }
+  .scene-section { margin-left: -13px; margin-right: -13px; }
+  .scene-card { border-radius: 0; border-left: 0; border-right: 0; }
+  .scene-wrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+  #sceneSvg { width: 820px; max-width: none; touch-action: pan-x pan-y; }
+  .toolbar { padding: 13px 12px 16px; gap: 12px; }
+  .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
+  .tool-btn { min-height: 64px; padding: 9px 10px; border-radius: 12px; }
+  .tool-icon { font-size: 1.45rem; }
+  .tool-text strong { font-size: .92rem; }
+  .tool-text small { font-size: .74rem; }
+  .tool-hint { min-width: 0; font-size: .84rem; padding: 0 4px; }
+  .progress { gap: 6px; }
+  .progress .chip { font-size: .78rem; padding: 6px 9px; }
+  .scene-hint { display: none; }
+  .food-panel {
+    position: fixed; top: auto; left: 10px; right: 10px; bottom: 10px;
+    transform: none; z-index: 130; border-radius: 18px; padding: 14px;
+    box-shadow: 0 -10px 38px rgba(11,61,76,.22);
+  }
+  .food-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .food-btn { min-height: 58px; padding: 8px 5px; }
+  .mobile-care {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px 10px;
+    width: 100%; padding: 12px; border: 2px solid var(--ocean-200);
+    border-radius: 14px; background: var(--ocean-50);
+  }
+  .mobile-care-copy { grid-column: 1 / -1; display: grid; gap: 2px; }
+  .mobile-care-copy strong { color: var(--ocean-900); font-family: var(--font-px); font-size: .92rem; }
+  .mobile-care-copy span { color: var(--muted); font-size: .74rem; }
+  .mobile-next-btn {
+    min-height: 48px; border: 0; border-radius: 11px; padding: 10px 14px;
+    background: var(--coral-deep); color: #fff; font: 800 .92rem inherit; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(247,111,77,.28);
+  }
+  .mobile-next-btn:disabled { background: var(--muted); box-shadow: none; opacity: .7; }
+  .mobile-scene-btn {
+    min-height: 48px; padding: 9px 12px; border: 2px solid var(--ocean-200);
+    border-radius: 11px; background: #fff; color: var(--ocean-800);
+    font: 700 .82rem inherit; white-space: nowrap; cursor: pointer;
+  }
+  .section { padding-top: 44px; scroll-margin-top: 106px; }
+  .section h2 { font-size: 1.42rem; }
+  .section-sub { margin-bottom: 22px; font-size: .9rem; }
+  .species-grid, .org-grid, .story-grid { grid-template-columns: 1fr; gap: 14px; }
+  .org-portal-cta { flex-direction: column; align-items: stretch; padding: 18px; }
+  .org-portal-cta .btn-primary { width: 100%; }
+  .modal { padding: 10px; }
+  .modal-card { max-height: calc(100dvh - 20px); padding: 20px; border-radius: 18px; }
+  .auth-card { padding: 20px; }
+  .form-row { grid-template-columns: 1fr; }
+  .org-dashboard-card { padding: 18px 14px; }
+  .org-dash-head { padding-right: 34px; position: relative; display: block; }
+  .org-dash-head > div { min-width: 0; }
+  .org-dash-head h3 { font-size: 1.22rem; padding-right: 4px; }
+  .org-dash-head > .badge { position: absolute; top: 0; right: 34px; }
+  .org-dashboard-layout { grid-template-columns: 1fr; }
+  .org-manage-list { max-height: 250px; }
+  .org-activity-form { padding: 14px; }
+  #toasts { top: 104px; width: calc(100vw - 24px); }
+  .toast { max-width: 100%; text-align: center; font-size: .84rem; }
+}
+
+@media (max-width: 420px) {
+  .brand { max-width: 175px; }
+  .food-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mobile-care { grid-template-columns: 1fr; }
+  .mobile-scene-btn { width: 100%; }
+  .auth-tabs, .role-switch { gap: 5px; }
+  .form-actions { flex-direction: column; }
+  .form-actions .btn-primary, .form-secondary { width: 100%; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#top"><span class="logo">🐢</span>海龟救助站</a>
+  <nav class="site-nav" aria-label="主导航">
+    <a href="#scene">互动场景</a>
+    <a href="#stories">救助档案</a>
+    <a href="#species">海龟小百科</a>
+    <a href="#actions">保护行动</a>
+    <a href="#" class="nav-take-action" id="takeActionNav"><span class="nav-emoji">🙋 </span>参与行动</a>
+  </nav>
+  <div class="header-actions">
+    <div class="account-wrap">
+      <button class="auth-btn" id="authOpenBtn" type="button" aria-expanded="false" aria-controls="accountMenu">👤 登录 / 注册</button>
+      <div class="account-menu" id="accountMenu" hidden>
+        <div class="account-menu-head">
+          <strong id="accountName">当前账号</strong>
+          <small id="accountRole">志愿者用户</small>
+        </div>
+        <button type="button" id="accountWorkbenchBtn" hidden>🏛️ 进入机构工作台</button>
+        <button type="button" id="logoutBtn" class="danger">↪ 退出登录</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 欢迎区 -->
+  <section class="hero">
+    <h1>欢迎来到<span>海龟救助站</span></h1>
+    <p>这里是海龟保护基地的露天护理池。给水池排水、刷洗池底的藻类,按物种给海龟喂食,为受伤的海龟涂上高锰酸钾,再到孵化滩把刚破壳的小海龟送进幼龟池疗养——体验基地护理员的一天,认识海龟,爱上海龟。</p>
+    <div class="hero-chips">
+      <span class="chip">🐢 站内海龟 <b id="chipTurtles">6</b> 只</span>
+      <span class="chip">🧽 龟池 <b id="chipPoolTop">待清洗</b></span>
+      <span class="chip">💜 待上药 <b id="chipMedTop">4</b> 只</span>
+      <span class="chip">🍽️ 待喂食 <b id="chipFeedTop">6</b> 只</span>
+    </div>
+    <a class="cta-btn" href="#scene">🫧 看看基地护理池 ↓</a>
+  </section>
+
+  <!-- 互动场景 -->
+  <section id="scene" class="scene-section">
+    <div class="scene-card">
+      <div class="scene-wrap">
+        <svg id="sceneSvg" viewBox="0 0 1000 700" role="img" aria-label="海龟保护基地:按体型分成四个露天水泥龟池,池边有医务台、清洗扫帚和水管">
+          <defs>
+            <clipPath id="clipN"><rect x="46" y="150" width="284" height="250" rx="22"/></clipPath>
+            <clipPath id="clipS"><rect x="350" y="150" width="284" height="250" rx="22"/></clipPath>
+            <clipPath id="clipB"><rect x="46" y="470" width="424" height="230" rx="22"/></clipPath>
+            <clipPath id="clipX"><rect x="490" y="470" width="464" height="230" rx="22"/></clipPath>
+          </defs>
+
+          <!-- 天空 -->
+          <rect width="1000" height="700" fill="#bfe3f0"/>
+          <circle cx="835" cy="62" r="34" fill="#ffd166"/>
+          <circle cx="835" cy="62" r="48" fill="#ffd166" opacity=".25"/>
+          <g fill="#ffffff" opacity=".92">
+            <ellipse cx="170" cy="58" rx="46" ry="16"/>
+            <ellipse cx="205" cy="48" rx="34" ry="13"/>
+            <ellipse cx="140" cy="50" rx="26" ry="11"/>
+            <ellipse cx="470" cy="88" rx="38" ry="13"/>
+            <ellipse cx="505" cy="79" rx="28" ry="11"/>
+            <ellipse cx="445" cy="81" rx="22" ry="9"/>
+            <ellipse cx="640" cy="42" rx="30" ry="11"/>
+            <ellipse cx="665" cy="35" rx="22" ry="9"/>
+          </g>
+          <!-- 远处海面 -->
+          <rect x="0" y="96" width="1000" height="50" fill="#8fd0e2"/>
+          <path d="M0 96 q 25 6 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0" fill="none" stroke="#eaf7f8" stroke-width="3"/>
+          <ellipse cx="120" cy="103" rx="70" ry="12" fill="#7fae8a" opacity=".8"/>
+
+          <!-- 幼龟池 -->
+          <g>
+            <rect x="46" y="150" width="284" height="250" rx="22" fill="#cdd6d3" stroke="#8a9693" stroke-width="8"/>
+            <rect x="62" y="166" width="252" height="218" rx="16" fill="#dfe8e6" stroke="#aebbb8" stroke-width="3"/>
+            <g clip-path="url(#clipN)">
+              <path d="M46 378 Q 120 366 190 374 T 330 378 L 330 400 L 46 400 Z" fill="#f0ddb4" opacity=".95"/>
+              <rect x="280" y="372" width="26" height="14" rx="4" fill="#7d8a86"/>
+              <line x1="286" y1="379" x2="300" y2="379" stroke="#5c6d78" stroke-width="2"/>
+              <line x1="286" y1="375" x2="300" y2="375" stroke="#5c6d78" stroke-width="2"/>
+              <g id="spotsN"></g>
+              <g class="water-body" style="--drain:270px">
+                <rect x="46" y="150" width="284" height="270" fill="#2ba3bd" opacity=".62"/>
+                <rect x="46" y="154" width="284" height="10" fill="#5ec6d8" opacity=".7"/>
+                <path class="wave" id="waveN" d="" stroke="#dff5f8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+                <circle class="amb-bubble" cx="120" cy="320" r="6" style="--delay:0s;--dur:5.2s"/>
+                <circle class="amb-bubble" cx="250" cy="270" r="5" style="--delay:1.6s;--dur:4.6s"/>
+              </g>
+            </g>
+            <path d="M 62 158 L 320 158" stroke="#e8efed" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+          </g>
+
+          <!-- 小海龟池 -->
+          <g>
+            <rect x="350" y="150" width="284" height="250" rx="22" fill="#cdd6d3" stroke="#8a9693" stroke-width="8"/>
+            <rect x="366" y="166" width="252" height="218" rx="16" fill="#dfe8e6" stroke="#aebbb8" stroke-width="3"/>
+            <g clip-path="url(#clipS)">
+              <path d="M350 378 Q 430 366 490 374 T 634 378 L 634 400 L 350 400 Z" fill="#f0ddb4" opacity=".95"/>
+              <rect x="584" y="372" width="26" height="14" rx="4" fill="#7d8a86"/>
+              <line x1="590" y1="379" x2="604" y2="379" stroke="#5c6d78" stroke-width="2"/>
+              <line x1="590" y1="375" x2="604" y2="375" stroke="#5c6d78" stroke-width="2"/>
+              <g id="spotsS"></g>
+              <g class="water-body" style="--drain:270px">
+                <rect x="350" y="150" width="284" height="270" fill="#2ba3bd" opacity=".62"/>
+                <rect x="350" y="154" width="284" height="10" fill="#5ec6d8" opacity=".7"/>
+                <path class="wave" id="waveS" d="" stroke="#dff5f8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+                <circle class="amb-bubble" cx="420" cy="300" r="5" style="--delay:.8s;--dur:4.8s"/>
+                <circle class="amb-bubble" cx="560" cy="260" r="6" style="--delay:2.4s;--dur:5.4s"/>
+              </g>
+            </g>
+            <path d="M 366 158 L 624 158" stroke="#e8efed" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+          </g>
+
+          <!-- 走道 -->
+          <rect x="0" y="400" width="1000" height="70" fill="#eed8ab"/>
+          <g fill="#c8a862" opacity=".7">
+            <ellipse cx="100" cy="428" rx="8" ry="4"/>
+            <ellipse cx="300" cy="452" rx="7" ry="4"/>
+            <ellipse cx="520" cy="430" rx="9" ry="4"/>
+            <ellipse cx="820" cy="450" rx="8" ry="4"/>
+          </g>
+          <g stroke="#7fb08a" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M 40 400 q 2 -10 -4 -16 M 40 400 q 8 -6 12 -2"/>
+            <path d="M 620 400 q 2 -10 -4 -16 M 620 400 q 8 -6 12 -2"/>
+          </g>
+
+          <!-- 大海龟池 -->
+          <g>
+            <rect x="46" y="470" width="424" height="230" rx="22" fill="#cdd6d3" stroke="#8a9693" stroke-width="8"/>
+            <rect x="62" y="486" width="392" height="198" rx="16" fill="#dfe8e6" stroke="#aebbb8" stroke-width="3"/>
+            <g clip-path="url(#clipB)">
+              <path d="M46 680 Q 160 668 260 676 T 470 680 L 470 700 L 46 700 Z" fill="#f0ddb4" opacity=".95"/>
+              <ellipse cx="300" cy="672" rx="80" ry="24" fill="#9aa7ab"/>
+              <ellipse cx="300" cy="666" rx="60" ry="18" fill="#aebbb8"/>
+              <rect x="414" y="672" width="26" height="14" rx="4" fill="#7d8a86"/>
+              <line x1="420" y1="679" x2="434" y2="679" stroke="#5c6d78" stroke-width="2"/>
+              <line x1="420" y1="675" x2="434" y2="675" stroke="#5c6d78" stroke-width="2"/>
+              <g id="spotsB"></g>
+              <g class="water-body" style="--drain:250px">
+                <rect x="46" y="470" width="424" height="250" fill="#2ba3bd" opacity=".62"/>
+                <rect x="46" y="474" width="424" height="10" fill="#5ec6d8" opacity=".7"/>
+                <path class="wave" id="waveB" d="" stroke="#dff5f8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+                <circle class="amb-bubble" cx="180" cy="600" r="6" style="--delay:1.2s;--dur:5.6s"/>
+                <circle class="amb-bubble" cx="330" cy="560" r="5" style="--delay:2.8s;--dur:4.9s"/>
+              </g>
+            </g>
+            <path d="M 62 478 L 460 478" stroke="#e8efed" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+          </g>
+
+          <!-- 超大海龟池 -->
+          <g>
+            <rect x="490" y="470" width="464" height="230" rx="22" fill="#cdd6d3" stroke="#8a9693" stroke-width="8"/>
+            <rect x="506" y="486" width="432" height="198" rx="16" fill="#dfe8e6" stroke="#aebbb8" stroke-width="3"/>
+            <g clip-path="url(#clipX)">
+              <path d="M490 680 Q 620 668 720 676 T 954 680 L 954 700 L 490 700 Z" fill="#f0ddb4" opacity=".95"/>
+              <ellipse cx="620" cy="678" rx="60" ry="20" fill="#93a0a4" opacity=".9"/>
+              <rect x="896" y="672" width="26" height="14" rx="4" fill="#7d8a86"/>
+              <line x1="902" y1="679" x2="916" y2="679" stroke="#5c6d78" stroke-width="2"/>
+              <line x1="902" y1="675" x2="916" y2="675" stroke="#5c6d78" stroke-width="2"/>
+              <g id="spotsX"></g>
+              <g class="water-body" style="--drain:250px">
+                <rect x="490" y="470" width="464" height="250" fill="#2ba3bd" opacity=".62"/>
+                <rect x="490" y="474" width="464" height="10" fill="#5ec6d8" opacity=".7"/>
+                <path class="wave" id="waveX" d="" stroke="#dff5f8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+                <circle class="amb-bubble" cx="600" cy="610" r="6" style="--delay:.5s;--dur:5.1s"/>
+                <circle class="amb-bubble" cx="840" cy="560" r="5" style="--delay:3.2s;--dur:4.7s"/>
+              </g>
+            </g>
+            <path d="M 506 478 L 944 478" stroke="#e8efed" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+          </g>
+
+          <!-- 池名标签 -->
+          <g>
+            <rect x="54" y="138" width="80" height="26" rx="13" fill="#ffffff" opacity=".95" stroke="#9bdee8" stroke-width="2"/>
+            <text x="94" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#0e5a6b">🐣 幼龟池</text>
+            <rect x="358" y="138" width="92" height="26" rx="13" fill="#ffffff" opacity=".95" stroke="#9bdee8" stroke-width="2"/>
+            <text x="404" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#0e5a6b">小海龟池</text>
+            <rect x="54" y="458" width="92" height="26" rx="13" fill="#ffffff" opacity=".95" stroke="#9bdee8" stroke-width="2"/>
+            <text x="100" y="476" text-anchor="middle" font-size="13" font-weight="700" fill="#0e5a6b">大海龟池</text>
+            <rect x="498" y="458" width="106" height="26" rx="13" fill="#ffffff" opacity=".95" stroke="#9bdee8" stroke-width="2"/>
+            <text x="551" y="476" text-anchor="middle" font-size="13" font-weight="700" fill="#0e5a6b">超大海龟池</text>
+          </g>
+
+          <!-- 医务台 -->
+          <g>
+            <rect x="656" y="452" width="132" height="9" rx="4" fill="#c99a5e" stroke="#8a5a2e" stroke-width="2"/>
+            <rect x="664" y="461" width="9" height="26" fill="#a8743e"/>
+            <rect x="772" y="461" width="9" height="26" fill="#a8743e"/>
+            <g transform="translate(676, 452)">
+              <rect x="-17" y="-30" width="34" height="30" rx="4" fill="#ffffff" stroke="#c9d3d0" stroke-width="2.5"/>
+              <rect x="-12" y="-24" width="24" height="18" rx="3" fill="#f76f4d" opacity=".9"/>
+              <path d="M -5 -20 v 11 M -10.5 -15.5 h 11" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(722, 452)">
+              <rect x="-5" y="-46" width="10" height="7" rx="2" fill="#7d3fae"/>
+              <rect x="-4" y="-40" width="8" height="12" rx="2" fill="#d9cfe8" stroke="#8a7ba0" stroke-width="2"/>
+              <rect x="-10" y="-28" width="20" height="32" rx="4" fill="#f6eff9" stroke="#8a7ba0" stroke-width="2.5"/>
+              <rect x="-8.5" y="-6" width="17" height="10" rx="2.5" fill="#9b59d0" opacity=".85"/>
+              <text x="0" y="12" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7d3fae">KMnO₄</text>
+            </g>
+            <g transform="translate(766, 452)">
+              <rect x="-12" y="-24" width="24" height="30" rx="2" fill="#e8d3a8" stroke="#8a5a2e" stroke-width="2"/>
+              <line x1="-7" y1="-17" x2="7" y2="-17" stroke="#8a5a2e" stroke-width="1.5"/>
+              <line x1="-7" y1="-11" x2="7" y2="-11" stroke="#8a5a2e" stroke-width="1.5"/>
+              <line x1="-7" y1="-5" x2="4" y2="-5" stroke="#8a5a2e" stroke-width="1.5"/>
+            </g>
+          </g>
+
+          <!-- 水桶 -->
+          <g transform="translate(852, 462)">
+            <path d="M-14 0 Q 0 -13 14 0" fill="none" stroke="#7d8694" stroke-width="2.5"/>
+            <path d="M-14 0 L-9 24 L9 24 L14 0 Z" fill="#c9ced6" stroke="#7d8694" stroke-width="2.5"/>
+            <ellipse cx="0" cy="1" rx="12" ry="3.8" fill="#9fd6e8" opacity=".9"/>
+          </g>
+
+          <!-- 清洗扫帚 -->
+          <g transform="translate(898, 460) rotate(14)">
+            <rect x="-3" y="-52" width="6" height="56" rx="3" fill="#b9864a" stroke="#8a5a2e" stroke-width="2"/>
+            <rect x="-14" y="2" width="28" height="12" rx="4" fill="#9aa7ab"/>
+            <g stroke="#e8d9a8" stroke-width="2.5" stroke-linecap="round">
+              <line x1="-9" y1="14" x2="-9" y2="25"/>
+              <line x1="-3" y1="14" x2="-3" y2="26"/>
+              <line x1="3" y1="14" x2="3" y2="26"/>
+              <line x1="9" y1="14" x2="9" y2="25"/>
+            </g>
+          </g>
+
+          <!-- 水管 -->
+          <g>
+            <circle cx="638" cy="442" r="16" fill="none" stroke="#3f8a52" stroke-width="7"/>
+            <circle cx="638" cy="442" r="7" fill="none" stroke="#3f8a52" stroke-width="7"/>
+            <path d="M 652 442 L 664 424" fill="none" stroke="#3f8a52" stroke-width="7" stroke-linecap="round"/>
+          </g>
+
+          <!-- 孵化滩 -->
+          <g>
+            <rect x="645" y="175" width="348" height="220" rx="18" fill="#f0ddb4" stroke="#d9b98a" stroke-width="4"/>
+            <ellipse cx="700" cy="352" rx="55" ry="20" fill="#e3c98f" stroke="#c8a862" stroke-width="3"/>
+            <circle cx="688" cy="346" r="8" fill="#fdf6e8" stroke="#d9c9a0" stroke-width="2"/>
+            <circle cx="706" cy="349" r="8" fill="#fdf6e8" stroke="#d9c9a0" stroke-width="2"/>
+            <circle cx="697" cy="336" r="7" fill="#fdf6e8" stroke="#d9c9a0" stroke-width="2"/>
+            <path d="M 690 340 q 4 -6 9 -2" fill="none" stroke="#d9c9a0" stroke-width="1.5"/>
+            <path d="M 708 345 q 5 -4 9 0" fill="none" stroke="#d9c9a0" stroke-width="1.5"/>
+            <rect x="648" y="176" width="150" height="40" rx="8" fill="#c99a5e" stroke="#8a5a2e" stroke-width="3"/>
+            <text x="723" y="193" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3418">🐣 孵化滩</text>
+            <text x="723" y="207" text-anchor="middle" font-size="10" fill="#5a3418">点击小海龟,送它去疗养</text>
+            <g id="beachLayer"></g>
+          </g>
+
+          <!-- 站牌 -->
+          <g>
+            <rect x="930" y="400" width="10" height="70" rx="4" fill="#a8743e"/>
+            <rect x="890" y="392" width="108" height="44" rx="8" fill="#c99a5e" stroke="#8a5a2e" stroke-width="3"/>
+            <text x="944" y="410" text-anchor="middle" font-size="12">🐢</text>
+            <text x="944" y="428" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3418">海龟救助中心</text>
+          </g>
+
+          <g id="turtlesLayer"></g>
+          <g id="fxLayer"></g>
+        </svg>
+
+        <!-- 玩法提示 -->
+        <div class="scene-hint" id="sceneHint">
+          <div class="scene-hint-head">
+            <strong>🧭 玩法</strong>
+            <button class="hint-close" id="hintClose" aria-label="关闭提示">✕</button>
+          </div>
+          <ol>
+            <li>点击海龟,认识它;✋ 可拖动它分开站位</li>
+            <li>🚰 排水后,用 🧹 刷洗龟池</li>
+            <li>💜 上药,🍽️ 按物种喂食</li>
+            <li>🐣 把孵化滩的小海龟送进幼龟池</li>
+            <li>🌊 成体海龟:送它回归大海</li>
+            <li>全部完成有惊喜 🎁</li>
+          </ol>
+        </div>
+
+        <!-- 喂食食物盘 -->
+        <div class="food-panel" id="foodPanel" hidden>
+          <button class="food-panel-close" id="foodPanelClose" type="button" aria-label="关闭食物盘">✕</button>
+          <p class="food-panel-title">🍽️ 选择食物,再点击海龟喂食</p>
+          <div class="food-btns">
+            <button class="food-btn" data-food="custard">🥚 蛋羹<small>幼龟</small></button>
+            <button class="food-btn" data-food="shrimp">🦐 小鱼虾<small>小海龟</small></button>
+            <button class="food-btn" data-food="pellets">🍘 龟食<small>绿海龟</small></button>
+            <button class="food-btn" data-food="crab">🦀 螃蟹<small>赤蠵龟</small></button>
+            <button class="food-btn" data-food="jellyfish">🪼 水母<small>棱皮龟</small></button>
+          </div>
+        </div>
+
+        <!-- 护理任务完成庆祝 -->
+        <div class="celebration" id="celebration" hidden>
+          <div class="celebration-rain" id="celebrationRain"></div>
+          <div class="celebration-card">
+            <div class="celebration-emoji">🎉</div>
+            <h3>基地护理任务全部完成!</h3>
+            <p>龟池刷洗干净,海龟们吃饱了、伤口也好了。它们会记住这份温柔 💙</p>
+            <button class="btn-primary" id="celebrationBtn">🐢 太棒了!</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 工具栏 -->
+      <div class="toolbar">
+        <div class="tools">
+          <button class="tool-btn" id="toolBrush" aria-pressed="false">
+            <span class="tool-icon">🧹</span>
+            <span class="tool-text"><strong>清洗扫帚</strong><small>刷洗龟池藻类</small></span>
+          </button>
+          <button class="tool-btn" id="toolMed" aria-pressed="false">
+            <span class="tool-icon">💜</span>
+            <span class="tool-text"><strong>高锰酸钾</strong><small>给伤口消毒上药</small></span>
+          </button>
+          <button class="tool-btn" id="toolFeed" aria-pressed="false">
+            <span class="tool-icon">🍽️</span>
+            <span class="tool-text"><strong>喂食</strong><small>按体型选食物</small></span>
+          </button>
+          <button class="tool-btn water-btn" id="btnDrain" title="排空池水,清洗池底">
+            <span class="tool-icon">🚰</span>
+            <span class="tool-text"><strong>排水</strong><small>排空所有池水</small></span>
+          </button>
+          <button class="tool-btn water-btn" id="btnFill" title="池子洗净后注入新水" disabled>
+            <span class="tool-icon">💧</span>
+            <span class="tool-text"><strong>加水</strong><small>注入新水</small></span>
+          </button>
+          <button class="tool-btn" id="toolRelease" aria-pressed="false" disabled title="送成年的海龟回归大海">
+            <span class="tool-icon">🌊</span>
+            <span class="tool-text"><strong>放归大海</strong><small>成体海龟的回家仪式</small></span>
+          </button>
+        </div>
+        <p class="tool-hint" id="hintText">👆 点击海龟认识它,或选择工具参与基地的日常护理</p>
+        <div class="progress">
+          <span class="chip">🧹 清洗龟池 <b id="chipClean">0/6</b></span>
+          <span class="chip">💜 上药 <b id="chipMed">0/4</b></span>
+          <span class="chip">🍽️ 喂食 <b id="chipFeed">0/6</b></span>
+          <button class="link-btn" id="resetBtn" title="重新开始护理">↺ 重置</button>
+        </div>
+        <div class="mobile-care" aria-label="手机快捷护理">
+          <div class="mobile-care-copy">
+            <strong>📱 手机快捷护理</strong>
+            <span>场景可左右滑动 · 按钮会自动指出下一步</span>
+          </div>
+          <button class="mobile-next-btn" id="mobileNextTask" type="button">开始护理</button>
+          <button class="mobile-scene-btn" id="mobileSceneBtn" type="button">↔ 查看场景</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 救助档案 -->
+  <section id="stories" class="section">
+    <h2>📋 救助档案</h2>
+    <p class="section-sub">池子里的每一只海龟,都有自己的名字和故事。</p>
+    <div class="story-grid" id="storyGrid"></div>
+  </section>
+
+  <!-- 海龟小百科 -->
+  <section id="species" class="section">
+    <h2>🐢 海龟小百科</h2>
+    <p class="section-sub">世界上现存 7 种海龟,每一种都有独特的生存智慧。</p>
+    <div class="fact-strip" id="factStrip"></div>
+    <div class="species-grid" id="speciesGrid"></div>
+  </section>
+
+  <!-- 保护行动指南 -->
+  <section id="actions" class="section">
+    <h2>🌏 保护行动指南</h2>
+    <p class="section-sub">你在现实中的每一个小行动,都能帮到海龟。</p>
+    <div class="action-banner">
+      <div class="action-banner-text">
+        <h3>🙋 Take Action · 不知道从哪里开始?</h3>
+        <p>回答 5 个小问题,为你定制最适合的动物保护参与方式。</p>
+      </div>
+      <button class="btn-primary" id="takeActionBtn">开始测试 →</button>
+    </div>
+    <div class="org-intro">
+      <h3>📮 真实机会 · 机构正在招募</h3>
+      <p>以下是人工核实过的动物保护机构招募信息,年龄、费用、时间与联系方式都写在卡片里。做完上面的小测试,也会把匹配的机会直接推荐给你。</p>
+    </div>
+    <div class="org-grid" id="orgGrid"></div>
+    <div class="org-portal-cta">
+      <div>
+        <h3>🏛️ 机构工作台</h3>
+        <p>认证机构可以发布新活动，随时更新活动时间和志愿者招募要求，修改会立即出现在上方的公开机会中。</p>
+      </div>
+      <button class="btn-primary" id="orgPortalBtn" type="button">进入机构工作台</button>
+    </div>
+    <div class="action-grid" id="actionGrid"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>🐢 海龟救助站 —— 亲手照顾受伤的海龟,让保护从了解开始</p>
+  <p>保护等级参考 IUCN 红色名录 · 本站为公益科普项目 · © 2026 海龟救助站 💙</p>
+  <p><button class="link-btn" id="clearSave" title="删除本机保存的救助记录">🗑️ 清空本地救助记录</button></p>
+</footer>
+
+<!-- 海龟档案弹窗 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" data-close aria-label="关闭">✕</button>
+    <div class="modal-top">
+      <div class="modal-portrait" id="modalPortrait"></div>
+      <div class="modal-info">
+        <h3 id="modalTitle">阿绿</h3>
+        <div class="modal-chips" id="modalChips"></div>
+        <ul class="fact-list" id="modalFacts"></ul>
+      </div>
+    </div>
+    <div class="modal-story">
+      <h4>📖 救助故事</h4>
+      <p id="modalStory"></p>
+      <p class="modal-need" id="modalNeed"></p>
+    </div>
+  </div>
+</div>
+<!-- Take Action 问卷弹窗 -->
+<div class="modal" id="quizModal" hidden>
+  <div class="modal-backdrop" data-qclose></div>
+  <div class="modal-card quiz-card" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <button class="modal-close" data-qclose aria-label="关闭">✕</button>
+    <div class="quiz-bar"><div class="quiz-bar-fill" id="quizProgress"></div></div>
+    <div class="quiz-head"><span class="quiz-count" id="quizCount">1/5</span><h3 id="quizTitle">你对哪种动物最感兴趣?</h3></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-btns">
+      <button class="quiz-nav back" id="quizBack">← 上一步</button>
+      <button class="btn-primary" id="quizNext">下一步 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 小海龟命名弹窗 -->
+<div class="modal" id="nameModal" hidden>
+  <div class="modal-backdrop" data-nclose></div>
+  <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+    <button class="modal-close" data-nclose aria-label="关闭">✕</button>
+    <h3 id="nameTitle">🐣 为小海龟取个名字</h3>
+    <p class="name-tip">这只小海龟会记住你起的名字,并在幼龟池里慢慢长大。</p>
+    <input id="nameInput" class="name-input" type="text" maxlength="6" placeholder="输入名字,例如:壳壳">
+    <button class="btn-primary name-confirm" id="nameConfirm">🫶 就叫这个!</button>
+  </div>
+</div>
+
+<!-- 用户登录 / 注册 -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal-backdrop" data-authclose></div>
+  <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="modal-close" data-authclose aria-label="关闭">✕</button>
+    <div class="auth-heading">
+      <div class="auth-logo" aria-hidden="true">🐢</div>
+      <h3 id="authTitle">加入海龟保护行动</h3>
+      <p>志愿者可以记录参与进度，机构可以自主管理招募活动。</p>
+    </div>
+    <div class="auth-tabs" role="tablist" aria-label="账号操作">
+      <button type="button" class="active" data-auth-tab="login" role="tab" aria-selected="true">登录</button>
+      <button type="button" data-auth-tab="register" role="tab" aria-selected="false">创建账号</button>
+    </div>
+
+    <form class="auth-form" id="authLoginForm">
+      <div class="form-field">
+        <span class="form-label">账号类型</span>
+        <div class="role-switch" id="loginRoleSwitch">
+          <button type="button" class="active" data-login-role="volunteer">🙋 志愿者</button>
+          <button type="button" data-login-role="org">🏛️ 机构</button>
+        </div>
+      </div>
+      <label class="form-field">
+        <span>邮箱</span>
+        <input class="form-input" id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+      </label>
+      <label class="form-field">
+        <span>密码</span>
+        <input class="form-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="输入密码" required>
+      </label>
+      <p class="form-status" id="loginStatus" aria-live="polite"></p>
+      <button class="btn-primary" type="submit">登录并继续</button>
+      <div class="demo-note">
+        公共账号：<b>hello@seaturtle.org</b> / <b>turtle2026</b><br>
+        登录时可选择“志愿者”或“机构”身份，两种身份都能直接使用；也可以注册自己的账号。账号数据保存在当前浏览器。
+      </div>
+    </form>
+
+    <form class="auth-form" id="authRegisterForm" hidden>
+      <div class="form-field">
+        <span class="form-label">我想注册为</span>
+        <div class="role-switch" id="registerRoleSwitch">
+          <button type="button" class="active" data-register-role="volunteer">🙋 志愿者</button>
+          <button type="button" data-register-role="org">🏛️ 机构</button>
+        </div>
+      </div>
+      <label class="form-field">
+        <span id="registerNameLabel">昵称</span>
+        <input class="form-input" id="registerName" type="text" maxlength="30" autocomplete="name" placeholder="怎么称呼你？" required>
+      </label>
+      <label class="form-field" id="orgNameField" hidden>
+        <span>机构名称</span>
+        <input class="form-input" id="registerOrgName" type="text" maxlength="50" placeholder="例如：蓝海保护中心">
+      </label>
+      <label class="form-field">
+        <span>邮箱</span>
+        <input class="form-input" id="registerEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+      </label>
+      <label class="form-field">
+        <span>设置密码</span>
+        <input class="form-input" id="registerPassword" type="password" minlength="6" autocomplete="new-password" placeholder="至少 6 位" required>
+      </label>
+      <p class="form-status" id="registerStatus" aria-live="polite"></p>
+      <button class="btn-primary" type="submit">创建账号</button>
+    </form>
+  </div>
+</div>
+
+<!-- 机构专用工作台 -->
+<div class="modal" id="orgDashboard" hidden>
+  <div class="modal-backdrop" data-orgdashclose></div>
+  <div class="modal-card org-dashboard-card" role="dialog" aria-modal="true" aria-labelledby="orgDashTitle">
+    <button class="modal-close" data-orgdashclose aria-label="关闭">✕</button>
+    <div class="org-dash-head">
+      <div>
+        <span class="eyebrow">INSTITUTION WORKSPACE</span>
+        <h3 id="orgDashTitle">机构工作台</h3>
+        <p>更新活动时间、志愿者要求或发布一场新活动，公开页面会同步变化。</p>
+      </div>
+      <span class="badge org-managed">● 机构账号</span>
+    </div>
+    <div class="org-dashboard-layout">
+      <section class="org-manage-panel" aria-labelledby="manageTitle">
+        <div class="org-manage-top">
+          <h4 id="manageTitle">我们发布的活动</h4>
+          <button class="mini-primary" id="newOrgActivityBtn" type="button">＋ 新活动</button>
+        </div>
+        <div class="org-manage-list" id="orgManageList"></div>
+      </section>
+      <form class="org-activity-form" id="orgActivityForm">
+        <h4 id="orgFormTitle">发布新活动</h4>
+        <input id="activityId" type="hidden">
+        <label class="form-field">
+          <span>活动名称 <b>*</b></span>
+          <input class="form-input" id="activityTitle" type="text" maxlength="80" placeholder="例如：周末海龟救助体验" required>
+        </label>
+        <div class="form-row">
+          <label class="form-field">
+            <span>活动时间 <b>*</b></span>
+            <input class="form-input" id="activityTime" type="datetime-local" required>
+          </label>
+          <label class="form-field">
+            <span>活动地点 <b>*</b></span>
+            <input class="form-input" id="activityLocation" type="text" maxlength="80" placeholder="城市 · 集合地点" required>
+          </label>
+        </div>
+        <label class="form-field">
+          <span>志愿者要求 <b>*</b><small class="field-help">可分行填写岗位、人数和注意事项</small></span>
+          <textarea class="form-textarea" id="activityRequirements" placeholder="例如：&#10;救助助理 4 人：18 岁以上，能参与户外劳动&#10;摄影志愿者 1 人：自带相机，可线上协作" required></textarea>
+        </label>
+        <div class="form-row">
+          <label class="form-field">
+            <span>年龄限制</span>
+            <input class="form-input" id="activityAge" type="text" maxlength="30" placeholder="例如：16 岁以上">
+          </label>
+          <label class="form-field">
+            <span>招募人数</span>
+            <input class="form-input" id="activitySlots" type="number" min="1" max="999" placeholder="例如：12">
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="form-field">
+            <span>联系方式</span>
+            <input class="form-input" id="activityContact" type="text" maxlength="80" placeholder="邮箱、电话或报名方式">
+          </label>
+          <label class="form-field">
+            <span>招募状态</span>
+            <select class="form-select" id="activityStatus">
+              <option value="open">招募中</option>
+              <option value="closed">已结束</option>
+            </select>
+          </label>
+        </div>
+        <p class="form-status" id="activityStatusText" aria-live="polite"></p>
+        <div class="form-actions">
+          <button class="btn-primary" type="submit" id="saveActivityBtn">发布活动</button>
+          <button class="form-secondary" type="button" id="cancelActivityEditBtn">清空表单</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   海龟救助站 · 数据文件
+   物种百科 / 救助站住客 / 保护行动 / 真实机构 / 冷知识
+   ============================================================ */
+window.TURTLE_DATA = (function () {
+
+  /* ---------- 世界上现存 7 种海龟 ---------- */
+  var SPECIES = [
+    {
+      id: 'green', icon: '🥬', name: '绿海龟', en: 'Green Turtle', latin: 'Chelonia mydas',
+      status: '濒危 EN', statusClass: 'en',
+      size: '体长 1–1.2 米,体重可达 200 公斤',
+      diet: '幼年杂食,成年后主要吃海草和藻类',
+      feature: '背甲光滑,呈橄榄绿或棕色;脂肪带淡绿色',
+      distribution: '全球热带、亚热带海域,中国南海、东海也能见到',
+      fact: '绿海龟的“绿”指的是它绿色的脂肪——海草吃多了,连脂肪都变绿啦!',
+      palette: { shell: '#67a05b', shellDark: '#4a7a42', rim: '#d9e0a8', skin: '#8fc06e', skinDark: '#6da052', pattern: 'scutes', hs: 1 }
+    },
+    {
+      id: 'hawksbill', icon: '🧽', name: '玳瑁', en: 'Hawksbill Turtle', latin: 'Eretmochelys imbricata',
+      status: '极危 CR', statusClass: 'cr',
+      size: '体长约 0.8–1 米,体重 45–70 公斤',
+      diet: '以海绵为主,也吃水母、海葵',
+      feature: '鹰钩状的尖嘴;背甲琥珀色,鳞片像屋瓦一样层层叠压',
+      distribution: '热带珊瑚礁海域',
+      fact: '海绵对其他动物有毒,玳瑁却把它当主食,是珊瑚礁的“清道夫”',
+      palette: { shell: '#b0763c', shellDark: '#8a5427', rim: '#ecd0a0', skin: '#d9a86b', skinDark: '#b9864a', pattern: 'hawk', hs: 1 }
+    },
+    {
+      id: 'loggerhead', icon: '🦀', name: '赤蠵龟', en: 'Loggerhead Turtle', latin: 'Caretta caretta',
+      status: '易危 VU', statusClass: 'vu',
+      size: '体长约 0.9–1.1 米,体重 100–150 公斤',
+      diet: '螃蟹、贝类等硬壳动物',
+      feature: '头大而强壮,能咬碎贝壳;背甲红棕色',
+      distribution: '全球温带、亚热带海域',
+      fact: '赤蠵龟名字里的“红”,来自它红棕色的背甲',
+      palette: { shell: '#a35c3a', shellDark: '#7c4026', rim: '#e8c9a0', skin: '#cf8f5e', skinDark: '#a86f44', pattern: 'scutes', hs: 1.3 }
+    },
+    {
+      id: 'leatherback', icon: '🪼', name: '棱皮龟', en: 'Leatherback Turtle', latin: 'Dermochelys coriacea',
+      status: '易危 VU', statusClass: 'vu',
+      size: '最大的海龟,体长可达 2 米以上,重达 700 公斤',
+      diet: '几乎只吃水母',
+      feature: '没有硬壳,背上是革质皮肤和 7 条纵棱',
+      distribution: '全球分布,能深入高纬度的冷水海域',
+      fact: '棱皮龟能下潜超过 1000 米,还能靠特殊的体温调节适应冷水',
+      palette: { shell: '#46586e', shellDark: '#32404f', rim: '#5f7288', skin: '#55677d', skinDark: '#3f4e61', pattern: 'ridges', hs: .9 }
+    },
+    {
+      id: 'kemp', icon: '🦐', name: '肯氏丽龟', en: "Kemp's Ridley Turtle", latin: 'Lepidochelys kempii',
+      status: '极危 CR', statusClass: 'cr',
+      size: '最小的海龟之一,约 0.6–0.7 米,体重 35–50 公斤',
+      diet: '螃蟹、虾、贝类',
+      feature: '背甲近圆形,呈橄榄灰色',
+      distribution: '大西洋;主要产卵地在墨西哥湾',
+      fact: '肯氏丽龟喜欢白天集体上岸产卵,场面十分壮观',
+      palette: { shell: '#7f8a5c', shellDark: '#5a6340', rim: '#d5d5ae', skin: '#a3ab7a', skinDark: '#7f8658', pattern: 'scutes', hs: 1 }
+    },
+    {
+      id: 'olive', icon: '🫒', name: '太平洋丽龟', en: 'Olive Ridley Turtle', latin: 'Lepidochelys olivacea',
+      status: '易危 VU', statusClass: 'vu',
+      size: '约 0.6–0.7 米,体重 35–45 公斤',
+      diet: '鱼虾、蟹、海藻等,是杂食家',
+      feature: '背甲呈心形、橄榄色',
+      distribution: '太平洋、印度洋的热带海域',
+      fact: '上千只同时上岸产卵的“大集会(arribada)”,是震撼的自然奇观',
+      palette: { shell: '#8a8a5e', shellDark: '#636344', rim: '#d9d0a8', skin: '#a8a870', skinDark: '#82824f', pattern: 'scutes', hs: 1 }
+    },
+    {
+      id: 'flatback', icon: '🇦🇺', name: '平背龟', en: 'Flatback Turtle', latin: 'Natator depressus',
+      status: '数据缺乏 DD', statusClass: 'dd',
+      size: '约 0.8–1 米,体重 70–90 公斤',
+      diet: '海参、软体动物、水母',
+      feature: '背甲扁平、边缘微微上翘,呈浅橄榄灰',
+      distribution: '仅分布在澳大利亚北部海域',
+      fact: '平背龟活动范围最小,一辈子基本不离开澳北沿海',
+      palette: { shell: '#9a9478', shellDark: '#6e6850', rim: '#e0dcc4', skin: '#b5ad8a', skinDark: '#8d8564', pattern: 'scutes', hs: 1 }
+    }
+  ];
+
+  /* ---------- 按物种与年龄准备的餐点 ----------
+     幼龟吃蛋羹,小海龟吃小鱼虾,绿海龟吃龟食,
+     赤蠵龟吃螃蟹,棱皮龟吃水母 */
+  var FOODS = {
+    custard:   { id: 'custard',   icon: '🥚', name: '蛋羹',   who: '幼龟' },
+    shrimp:    { id: 'shrimp',    icon: '🦐', name: '小鱼虾', who: '小海龟' },
+    pellets:   { id: 'pellets',   icon: '🍘', name: '龟食',   who: '绿海龟' },
+    crab:      { id: 'crab',      icon: '🦀', name: '螃蟹',   who: '赤蠵龟' },
+    jellyfish: { id: 'jellyfish', icon: '🪼', name: '水母',   who: '棱皮龟' }
+  };
+
+  /* ---------- 孵化滩幼龟的候选名字 ---------- */
+  var NAMES = ['壳壳', '圆圆', '小浪', '阿米', '慢慢', '跳跳', '咕噜', '珊瑚', '海星', '泡泡', '卷卷', '糖糖'];
+
+  /* ---------- 被救助幼龟的成长阶段(喂一次长一阶,按阶段换池) ---------- */
+  var GROWTH = [
+    { name: '幼龟期',   scale: .45, food: 'custard', pool: 'nursery', note: '真实世界:海龟卵需约 45–70 天孵化;破壳幼龟只有巴掌大' },
+    { name: '小海龟期', scale: .55, food: 'shrimp',  pool: 'small',   note: '真实世界:幼龟随洋流在远海漂浮 3–10 年,这段神秘时光被称为「失去的岁月」' },
+    { name: '亚成体期', scale: .62, food: 'shrimp',  pool: 'big',     note: '真实世界:数年后游回近海觅食场,在浅海生长数年' },
+    { name: '成体期',   scale: .68, food: null,     pool: 'xl',      note: '真实世界:海龟约 20–50 岁性成熟,此后每 2–4 年洄游数千公里产卵' }
+  ];
+  var GROW_MAX = 4; // 喂满 4 次后放归大海
+
+  /* ---------- 基地里的 6 位住客 ----------
+     size: tiny 幼龟 / small 小海龟 / big 大海龟 / xl 超大海龟
+     pool 与 floorY:所在池子及其池底沙面高度(排水后沉底用) */
+  var TURTLES = [
+    {
+      id: 'dd', name: '豆豆', species: 'green',
+      size: 'tiny', food: 'custard', pool: 'nursery', floorY: 372, juvenile: true,
+      pos: { x: 165, y: 170 }, scale: .5, facing: 1, tagY: 82,
+      weight: '0.8 公斤', rescued: '2026 年 6 月',
+      story: '豆豆刚破壳不久,夜里爬向大海时被海滩的灯光晃得迷了路,幸好被巡护员发现送来了基地。作为站里最小的住客,它住在专门的幼龟池里。',
+      need: '',
+      wound: false, woundPos: null
+    },
+    {
+      id: 'lv', name: '阿绿', species: 'green',
+      size: 'big', food: 'pellets', pool: 'big', floorY: 672,
+      pos: { x: 150, y: 610 }, scale: .9, facing: 1, tagY: 82,
+      weight: '45 公斤', rescued: '2026 年 3 月',
+      story: '渔民在近海发现阿绿时,它的前肢被废弃渔网紧紧缠住,已经游不动了。救助站为它剪开渔网、处理勒伤。如今阿绿恢复了自由泳姿,只是前肢的勒伤还没完全愈合,需要每天上药。',
+      need: '前肢的勒伤还没完全愈合,需要上药',
+      wound: true, woundPos: [52, 42]
+    },
+    {
+      id: 'dai', name: '玳玳', species: 'hawksbill',
+      size: 'small', food: 'shrimp', pool: 'small', floorY: 372,
+      pos: { x: 425, y: 330 }, scale: .66, facing: -1, tagY: 82,
+      weight: '38 公斤', rescued: '2026 年 1 月',
+      story: '玳玳误把漂浮的塑料碎片当成海绵吞了下去,被送到站里时无精打采。兽医通过洗胃取出了塑料。恢复后的玳玳又变回了那个爱探索珊瑚的“好奇宝宝”。',
+      need: '左前鳍有一处擦伤,需要上药',
+      wound: true, woundPos: [52, 42]
+    },
+    {
+      id: 'li', name: '小梨', species: 'olive',
+      size: 'small', food: 'shrimp', pool: 'small', floorY: 372,
+      pos: { x: 562, y: 340 }, scale: .6, facing: 1, tagY: 82,
+      weight: '35 公斤', rescued: '2026 年 5 月',
+      story: '小梨在迁徙途中被船只螺旋桨划伤了右前鳍,幸好被巡护员及时发现。经过手术缝合,伤口正在愈合,还需要每天上药防止感染。',
+      need: '右前鳍的伤口正在愈合,需要上药',
+      wound: true, woundPos: [48, 40]
+    },
+    {
+      id: 'pi', name: '老皮', species: 'leatherback',
+      size: 'xl', food: 'jellyfish', pool: 'xl', floorY: 672,
+      pos: { x: 770, y: 625 }, scale: 1, facing: -1, tagY: 82,
+      weight: '260 公斤', rescued: '2025 年 12 月',
+      story: '老皮把漂浮的塑料袋当成了最爱吃的水母,吞下后无法进食。救助站为它做了手术取出塑料袋。如今这位站里的“巨无霸”已经康复,正在超大池里安心休养。',
+      need: '',
+      wound: false, woundPos: null
+    },
+    {
+      id: 'hong', name: '红红', species: 'loggerhead',
+      size: 'big', food: 'crab', pool: 'big', floorY: 672,
+      pos: { x: 350, y: 612 }, scale: .85, facing: 1, tagY: 82,
+      weight: '90 公斤', rescued: '2026 年 2 月',
+      story: '红红被一张废弃的“幽灵渔网”困住多日,壳上磨出了好几处擦伤。获救后它恢复得很快,饭量全站第一,最喜欢吃饲养员准备的螃蟹“点心”。',
+      need: '背甲上有擦伤,需要上药',
+      wound: true, woundPos: [15, -21]
+    }
+  ];
+
+  /* ---------- 保护行动指南 ---------- */
+  var ACTIONS = [
+    { icon: '🥤', title: '少用一次性塑料', desc: '海龟常把塑料袋误认成水母吞下。自带水杯、购物袋,每少一个塑料袋,就少一分风险。' },
+    { icon: '🗑️', title: '垃圾不落地', desc: '垃圾会随着河流入海。随手捡起海滩垃圾,别让它们漂进海龟的家。' },
+    { icon: '🚫', title: '不买海龟制品', desc: '玳瑁壳曾被制成工艺品。没有买卖,就没有伤害。' },
+    { icon: '📵', title: '文明观龟', desc: '遇到产卵海龟保持距离、不开闪光灯,别惊扰它们上岸。' },
+    { icon: '💡', title: '减少海滩光污染', desc: '夜晚幼龟靠月光辨别大海方向,海边灯光会让它们迷路。' },
+    { icon: '🏖️', title: '参加净滩活动', desc: '和朋友一起净滩,亲身体验保护行动。' },
+    { icon: '🤝', title: '支持救助组织', desc: '关注海龟保护基地,成为志愿者或捐助者,每一份支持都重要。' },
+    { icon: '🌡️', title: '低碳生活', desc: '气候变暖会让海龟巢穴温度升高、雌性过多。低碳出行,也在保护海龟的未来。' }
+  ];
+
+  /* ---------- 冷知识 ---------- */
+  var FACTS = [
+    '🌡️ 海龟宝宝的性别由巢穴温度决定:温度越高,雌性越多',
+    '🌙 小海龟破壳后,会朝着最亮的方向爬——那是月光下的海面',
+    '🥚 海龟妈妈一次产下约 100 枚卵,但只有极少数小海龟能顺利长大',
+    '🌿 绿海龟是“海洋园丁”:它们啃食海草,反而让海草床长得更健康',
+    '🕰️ 海龟是长寿动物,可以活 50 年以上'
+  ];
+
+  /* ---------- 真实机构机会数据库 ----------
+     来源:各机构公开招募信息,由人工整理;
+     status: open=招募中;verified=信息最后核实日期;
+     匹配标签(animals/regions/ways/timeReq/badLimits)与 activities 使用同一套体系 */
+  var ORGS = [
+    {
+      id: 'greenlion', icon: '🐢', type: 'Wildlife', org: 'TheGreenLion',
+      opportunity: 'Sea turtle conservation · 海龟保护志愿',
+      location: '广东惠州 · 惠东(Huidong, Guangdong)',
+      age: '8–60 岁', cost: '¥4480', time: '6 天',
+      content: 'Field work · 海龟保护一线',
+      need: '不限',
+      contact: '微信小程序「The GreenLion」→ 活动详情页查看报名二维码', contactUrl: '',
+      status: 'open', verified: '2026/9/3',
+      animals: ['turtle'], regions: ['coastal-south'], ways: ['onsite'], timeReq: 2, badLimits: []
+    },
+    {
+      id: 'betterblue', icon: '🌊', type: 'Ocean', org: 'BetterBlue',
+      opportunity: 'Seagrass conservation · 海草保育',
+      location: '广东珠海 · 唐家湾海滩(Tangjiawan Beach, Zhuhai)',
+      age: '14 岁以上', cost: '免费', time: '9.12–9.13',
+      content: 'Field work · 海草床保育与海滩巡护',
+      need: '最多 16 人',
+      roles: [
+        '海草教育助理(Seagrass Education Assistant)1–2 人',
+        '海滩巡逻志愿者(Beach Patrol Volunteer)6 人',
+        '社会调查志愿者(Social Survey Volunteer)6–8 人'
+      ],
+      contact: '微信小程序「BetterBlue」→ 活动详情页查看报名二维码', contactUrl: '',
+      status: 'open', verified: '2026/9/13',
+      animals: ['marine'], regions: ['coastal-south'], ways: ['onsite'], timeReq: 1, badLimits: []
+    },
+    {
+      id: 'swne', icon: '🏞️', type: 'Rivers', org: 'SWNE 自然之路',
+      opportunity: '线下河流保护活动',
+      location: '上海 · 苏州河边',
+      age: '12–65 岁', cost: '免费', time: '9.12–9.13',
+      content: 'Field work · 河流生态保护',
+      need: '最多 12 人',
+      contact: '微信公众号「SWNE 自然之路」→ 志愿者招募推文内查看报名二维码', contactUrl: '',
+      status: 'open', verified: '2026/9/13',
+      animals: ['any'], regions: ['coastal-east'], ways: ['onsite'], timeReq: 1, badLimits: []
+    },
+    {
+      id: 'zhilan', icon: '🦅', type: 'Birds', org: '质兰公益基金会',
+      opportunity: '猛禽监测与相关培训',
+      location: '四川成都 · 崇州都统岩、彭州牛心山',
+      age: '未注明', cost: '¥2000 补贴', time: '2026/8/29–11/10(连续驻点)',
+      content: 'Field work · 猛禽监测与培训',
+      need: '具备一定的猛禽或鸟类观察、辨识经验,身体健康,能够适应野外环境及连续驻点工作,热爱自然,乐于学习,认真负责',
+      contact: '微信公众号「质兰公益基金会」→ 志愿者招募推文内查看报名二维码', contactUrl: '',
+      status: 'open', verified: '2026/9/13',
+      animals: ['bird'], regions: ['inland'], ways: ['onsite'], timeReq: 4, badLimits: ['mobility']
+    },
+    {
+      id: 'huiai', icon: '🐦', type: 'Birds', org: '汇爱自然',
+      opportunity: '观察记录小白鹭',
+      location: '上海 · 各调查点',
+      age: '未注明', cost: '未注明', time: '按月提交数据(一个月一周期)',
+      content: 'Field work · 小白鹭观察与记录',
+      need: '未注明',
+      contact: '问卷星报名页', contactUrl: 'https://v.wjx.cn/vm/Qt7VCpO.aspx#',
+      status: 'open', verified: '2026/9/13',
+      animals: ['bird'], regions: ['coastal-east'], ways: ['onsite'], timeReq: 2, badLimits: []
+    }
+  ];
+
+  /* ---------- Take Action:参与方式问卷与推荐 ----------
+     activities 带标签与限制,按用户答案打分推荐;
+     ORGS 为真实机构机会数据库,问卷结果用同一套标签匹配真实机构 */
+  var QUIZ = {
+    questions: [
+      {
+        id: 'animal', multi: false, title: '你对哪种动物最感兴趣?',
+        options: [
+          { v: 'turtle', icon: '🐢', label: '海龟' },
+          { v: 'marine', icon: '🐬', label: '海洋哺乳动物(鲸豚)' },
+          { v: 'bird', icon: '🦅', label: '鸟类' },
+          { v: 'land', icon: '🐼', label: '陆地野生动物' },
+          { v: 'any', icon: '💚', label: '不限,都感兴趣' }
+        ]
+      },
+      {
+        id: 'way', multi: true, title: '你想怎么参与?(可多选)',
+        options: [
+          { v: 'onsite', icon: '💪', label: '实地动手(照顾/救助)' },
+          { v: 'online', icon: '💻', label: '线上支持(宣传/设计/编程)' },
+          { v: 'donate', icon: '💰', label: '捐款资助' },
+          { v: 'learn', icon: '📚', label: '先学习科普知识' }
+        ]
+      },
+      {
+        id: 'region', multi: false, title: '你现在在哪里?',
+        options: [
+          { v: 'coastal-north', icon: '🌊', label: '华北沿海(环渤海)' },
+          { v: 'coastal-east', icon: '🌊', label: '华东沿海(江浙沪闽)' },
+          { v: 'coastal-south', icon: '🌊', label: '华南沿海(粤桂琼)' },
+          { v: 'inland', icon: '🏔️', label: '内陆地区' },
+          { v: 'hkmo-tw', icon: '🏙️', label: '港澳台' },
+          { v: 'overseas', icon: '🌏', label: '海外' }
+        ]
+      },
+      {
+        id: 'time', multi: false, title: '你能投入多少时间?',
+        options: [
+          { v: 'rare', icon: '🕐', label: '偶尔(每年几次)' },
+          { v: 'monthly', icon: '📅', label: '每月 1–2 天' },
+          { v: 'weekly', icon: '⏰', label: '每周半天以上' },
+          { v: 'fulltime', icon: '💼', label: '可以长期全职' }
+        ]
+      },
+      {
+        id: 'limit', multi: true, title: '你有什么参与限制?(可多选)',
+        options: [
+          { v: 'minor', icon: '👶', label: '我还没成年' },
+          { v: 'mobility', icon: '🚶', label: '身体不便长时间户外' },
+          { v: 'unstable', icon: '📆', label: '时间不固定' },
+          { v: 'none', icon: '✅', label: '没有特别限制' }
+        ]
+      }
+    ],
+    timeRank: { rare: 1, monthly: 2, weekly: 3, fulltime: 4 },
+    activities: [
+      { id: 'base', icon: '🐢', title: '海龟保护基地志愿者', desc: '参与海龟救助、喂养、池子清洁(就像本站模拟的那样),亲身体验保护一线。', animals: ['turtle'], ways: ['onsite'], regions: ['coastal-north', 'coastal-east', 'coastal-south'], time: 2, badLimits: ['minor', 'mobility'] },
+      { id: 'beach', icon: '🏖️', title: '海滩巡护与净滩小队', desc: '巡护产卵海滩、清理垃圾、记录幼龟踪迹,每次 2 小时就能帮上忙。', animals: ['turtle', 'marine'], ways: ['onsite'], regions: ['coastal-north', 'coastal-east', 'coastal-south', 'hkmo-tw'], time: 1, badLimits: ['mobility'] },
+      { id: 'stranding', icon: '🐬', title: '海洋哺乳动物搁浅响应队', desc: '加入鲸豚搁浅救援网络,接受培训后参与一线响应。', animals: ['marine'], ways: ['onsite'], regions: ['coastal-north', 'coastal-east', 'coastal-south'], time: 3, badLimits: ['minor', 'mobility'] },
+      { id: 'wildlife', icon: '🐼', title: '陆地野生动物救助站志愿者', desc: '照顾受伤的本地野生动物,协助放归与野外监测。', animals: ['land'], ways: ['onsite'], regions: ['inland', 'coastal-north', 'coastal-east', 'coastal-south'], time: 2, badLimits: ['minor', 'mobility'] },
+      { id: 'online', icon: '💻', title: '线上科普传播官', desc: '用你的特长(写作/绘画/视频/编程)帮保护组织做传播与工具开发,在家就能参与。', animals: ['any'], ways: ['online'], regions: ['any'], time: 1, badLimits: [] },
+      { id: 'citizen', icon: '📱', title: '公民科学记录员', desc: '用手机 App 上报海龟目击、搁浅与巢穴信息,数据直接支持科研。', animals: ['any'], ways: ['online'], regions: ['any'], time: 1, badLimits: [] },
+      { id: 'donate', icon: '💰', title: '月捐支持者', desc: '每月小额捐助支持救助站的医疗、饲料与设备,是保护事业的稳定力量。', animals: ['any'], ways: ['donate'], regions: ['any'], time: 1, badLimits: [] },
+      { id: 'school', icon: '🎒', title: '校园动物保护社团', desc: '在校园组建社团、办科普展、发起义卖,把保护种进同学心里。', animals: ['any'], ways: ['learn', 'onsite'], regions: ['any'], time: 2, badLimits: [] },
+      { id: 'docent', icon: '🎤', title: '科普讲解员', desc: '在海洋馆/自然博物馆/保护基地做导览讲解,把知识讲给更多人。', animals: ['any'], ways: ['learn', 'onsite'], regions: ['any'], time: 2, badLimits: ['minor'] },
+      { id: 'micro', icon: '⚡', title: '微志愿:随手一小步', desc: '转发科普、拒绝野生动物制品、随手捡垃圾——零门槛的日常保护。', animals: ['any'], ways: ['learn'], regions: ['any'], time: 1, badLimits: [] }
+    ]
+  };
+
+  return {
+    SPECIES: SPECIES,
+    TURTLES: TURTLES,
+    FOODS: FOODS,
+    NAMES: NAMES,
+    GROWTH: GROWTH,
+    GROW_MAX: GROW_MAX,
+    ACTIONS: ACTIONS,
+    ORGS: ORGS,
+    FACTS: FACTS,
+    QUIZ: QUIZ
+  };
+})();
+
+</script>
+<script>
+/* ============================================================
+   海龟救助站 · 像素风海龟绘制器
+   依据海龟真实外形特征绘制侧视像素精灵:
+   · 心形背甲(宽约为长 3/4),椎盾 + 肋盾平铺镶嵌
+   · 头不可缩入甲内,大而明亮的眼睛
+   · 前肢桨状、约为后肢 2 倍长
+   · 腹甲浅色;幼龟背甲具 3 条纵棱;棱皮龟 5 条纵棱
+   ============================================================ */
+window.TurtleRenderer = (function () {
+
+  var PX = 3;                 // 每像素占 3 个场景单位
+  var W = 56, H = 30;         // 像素网格尺寸
+  var OX = 25, OY = 13;       // 背甲中心(网格坐标)
+
+  /* ---------- 光栅化工具 ---------- */
+  function makeGrid(w, h) {
+    var g = [];
+    for (var y = 0; y < h; y++) g.push(new Array(w).fill('.'));
+    return g;
+  }
+
+  function fillEllipse(grid, cx, cy, rx, ry, ch, rot) {
+    var cos = Math.cos(rot || 0), sin = Math.sin(rot || 0);
+    var m = Math.max(rx, ry) + 1;
+    var y0 = Math.max(0, Math.floor(cy - m)), y1 = Math.min(grid.length - 1, Math.ceil(cy + m));
+    var x0 = Math.max(0, Math.floor(cx - m)), x1 = Math.min(grid[0].length - 1, Math.ceil(cx + m));
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        var dx = x - cx, dy = y - cy;
+        var lx = dx * cos + dy * sin;
+        var ly = -dx * sin + dy * cos;
+        if ((lx / rx) * (lx / rx) + (ly / ry) * (ly / ry) <= 1) grid[y][x] = ch;
+      }
+    }
+  }
+
+  function fillPoly(grid, pts, ch) {
+    for (var y = 0; y < grid.length; y++) {
+      for (var x = 0; x < grid[0].length; x++) {
+        var inside = false;
+        for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+          var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+          if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+        }
+        if (inside) grid[y][x] = ch;
+      }
+    }
+  }
+
+  function fillRect(grid, x0, y0, x1, y1, ch) {
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) grid[y][x] = ch;
+    }
+  }
+
+  /* 字符 → 调色板颜色 */
+  var COLORS = { S: 'shell', s: 'shellDark', R: 'rim', H: 'skin', h: 'skinDark', B: 'shellDark', E: '#ffffff', e: '#1f2a33', W: '#ffffff' };
+
+  /* 背甲内缘在第 y 行的半宽(用于把纹路限制在壳内) */
+  function shellHalfX(y, rx) {
+    var dy = (y - OY) / 7;
+    if (dy * dy > 1) return -1;
+    return Math.sqrt(1 - dy * dy) * (rx || 15);
+  }
+
+  /* ---------- 海龟主体(前鳍单独做两帧动画) ---------- */
+  function baseGrid(spec, o) {
+    var p = spec.palette;
+    var g = makeGrid(W, H);
+    var hs = p.hs || 1;
+    var leather = p.pattern === 'ridges';
+    var hawk = p.pattern === 'hawk';
+    var juvenile = o.juvenile;
+
+    /* 心形背甲:深色缘盾描边 + 主体(棱皮龟更狭长) */
+    var shellRx = leather ? 18 : 16;
+    fillEllipse(g, OX, OY, shellRx + 1, 8, 's');
+    fillEllipse(g, OX, OY, shellRx, 7, 'S');
+
+    /* 背甲纹路 */
+    if (leather) {
+      /* 棱皮龟:5 条纵棱 + 浅色斑点 */
+      for (var i = 0; i < 5; i++) {
+        var cx = 14 + i * 5;
+        for (var y = OY - 7; y <= OY + 7; y++) {
+          var half = shellHalfX(y, shellRx);
+          if (half > 0 && cx >= OX - half && cx <= OX + half) g[y][cx] = 's';
+        }
+      }
+      [[20, 10], [29, 9], [22, 15], [30, 15]].forEach(function (d) { g[d[1]][d[0]] = 's'; });
+    } else if (juvenile) {
+      /* 幼龟:3 条纵棱(脊棱明显、侧棱较弱) */
+      for (var k = 0; k < 3; k++) {
+        var cxk = 19 + k * 6;
+        for (var y2 = OY - 6; y2 <= OY + 6; y2++) {
+          var half2 = shellHalfX(y2, shellRx);
+          if (half2 > 0 && cxk >= OX - half2 && cxk <= OX + half2) g[y2][cxk] = 's';
+        }
+      }
+    } else {
+      /* 椎盾(5 枚)+ 肋盾(4 对):交错短线,模拟平铺镶嵌 */
+      for (var x = OX - shellRx + 1; x <= OX + shellRx - 1; x++) {
+        var dx = (x - OX) / shellRx;
+        if (dx * dx > 1) continue;
+        var half4 = Math.sqrt(1 - dx * dx) * 7;
+        var yA = Math.ceil(OY - half4), yB = Math.floor(OY + half4);
+        if (10 >= yA && 10 <= yB) g[10][x] = 's';
+        if (16 >= yA && 16 <= yB) g[16][x] = 's';
+      }
+      [16, 22, 28, 34].forEach(function (c) {
+        for (var y = 11; y <= 15; y++) {
+          var half = shellHalfX(y, shellRx);
+          if (half > 0 && c >= OX - half && c <= OX + half) g[y][c] = 's';
+        }
+      });
+      [22, 28].forEach(function (c) {
+        for (var y2 = 7; y2 <= 9; y2++) {
+          var half2 = shellHalfX(y2, shellRx);
+          if (half2 > 0 && c >= OX - half2 && c <= OX + half2) g[y2][c] = 's';
+        }
+      });
+      [16, 34].forEach(function (c) {
+        for (var y3 = 17; y3 <= 19; y3++) {
+          var half3 = shellHalfX(y3, shellRx);
+          if (half3 > 0 && c >= OX - half3 && c <= OX + half3) g[y3][c] = 's';
+        }
+      });
+      if (hawk) {
+        /* 玳瑁:后缘鳞片呈叠瓦状 */
+        fillEllipse(g, 10, 11, 2, 2, 's');
+        fillEllipse(g, 9, 15, 2, 2, 's');
+        fillEllipse(g, 10, 19, 2, 2, 's');
+      }
+    }
+
+    /* 背甲高光 */
+    fillEllipse(g, OX - 5, OY - 4, 2.5, 1.5, 'W');
+
+    /* 腹甲(浅色) */
+    fillEllipse(g, OX - 2, OY + 7, 9, 2, 'R');
+
+    /* 短尾 */
+    fillPoly(g, [[5, 16], [3, 14], [6, 15]], 'h');
+
+    /* 后鳍:约为前肢一半长的桨状鳍 */
+    fillEllipse(g, 11, OY + 8, 6, 3.5, 'h', 2.6);
+    fillEllipse(g, 11, OY + 8, 5, 2.8, 'H', 2.6);
+
+    /* 颈与头(头不能缩入甲内) */
+    var headR = Math.round(4.6 * hs);
+    fillRect(g, 37, 11, 40, 15, 'H');
+    fillEllipse(g, 43, 12, headR + 1, headR, 'h');
+    fillEllipse(g, 43, 12, headR, headR - 1, 'H');
+
+    /* 喙:绿海龟吻短圆,玳瑁呈鹰钩状 */
+    if (hawk) {
+      fillPoly(g, [[43 + headR - 2, 9], [43 + headR + 4, 12], [43 + headR - 2, 15]], 'B');
+    } else {
+      fillPoly(g, [[43 + headR - 1, 11], [43 + headR + 3, 13], [43 + headR - 1, 15]], 'B');
+    }
+
+    /* 大而明亮的眼睛:眼白 + 瞳孔 + 高光 */
+    var ex = 42 + Math.floor(headR / 2);
+    fillRect(g, ex, 10, ex + 1, 11, 'E');
+    fillRect(g, ex + 1, 11, ex + 1, 11, 'e');
+    g[10][ex] = 'W';
+
+    /* 鼻孔与微笑 */
+    g[11][43 + headR] = 'h';
+    for (var mx = ex - 1; mx <= ex + 2; mx++) g[15][mx] = 'h';
+
+    return g;
+  }
+
+  /* ---------- 前鳍(桨状,两帧上下摆动) ---------- */
+  function flipperGrid(spec, frame) {
+    var g = makeGrid(W, H);
+    var y = frame ? 22 : 23;
+    fillEllipse(g, 32, y, 13, 6.5, 'h', 0.3);
+    fillEllipse(g, 32, y, 11.5, 5.5, 'H', 0.3);
+    return g;
+  }
+
+  /* ---------- 像素网格 → SVG ---------- */
+  function gridToSVG(g, spec) {
+    var p = spec.palette;
+    var out = [];
+    for (var y = 0; y < g.length; y++) {
+      var row = g[y];
+      for (var x = 0; x < row.length;) {
+        var ch = row[x];
+        if (ch === '.') { x++; continue; }
+        var x2 = x;
+        while (x2 + 1 < row.length && row[x2 + 1] === ch) x2++;
+        var color = COLORS[ch] ? (p[COLORS[ch]] || COLORS[ch]) : ch;
+        var op = ch === 'W' ? ' opacity=".4"' : '';
+        out.push('<rect x="' + x + '" y="' + y + '" width="' + (x2 - x + 1) + '" height="1" fill="' + color + '"' + op + '/>');
+        x = x2 + 1;
+      }
+    }
+    /* 平移使背甲中心位于原点 */
+    return '<g transform="translate(' + (-OX * PX) + ',' + (-OY * PX) + ') scale(' + PX + ')">' + out.join('') + '</g>';
+  }
+
+  /* ---------- 生成一只海龟 ---------- */
+  function turtleSVG(spec, o) {
+    var p = spec.palette;
+    var hs = p.hs || 1;
+    var parts = [];
+
+    parts.push(gridToSVG(baseGrid(spec, o), spec));
+    parts.push('<g class="pflap1">' + gridToSVG(flipperGrid(spec, 0), spec) + '</g>');
+    parts.push('<g class="pflap2">' + gridToSVG(flipperGrid(spec, 1), spec) + '</g>');
+
+    /* 伤口(像素斑块) */
+    if (o.wound && o.woundPos) {
+      var wx = Math.round(o.woundPos[0] / PX + OX), wy = Math.round(o.woundPos[1] / PX + OY);
+      parts.push('<g class="wound" transform="translate(' + (-OX * PX) + ',' + (-OY * PX) + ') scale(' + PX + ')">' +
+        '<rect x="' + (wx - 2) + '" y="' + (wy - 1) + '" width="4" height="3" fill="#b04a4a"/>' +
+        '<rect x="' + (wx - 1) + '" y="' + wy + '" width="2" height="1" fill="#7e2b2b"/>' +
+        '</g>');
+    }
+
+    /* 眼皮(像素帧眨眼) */
+    var headR = Math.round(4.6 * hs);
+    var ex = 42 + Math.floor(headR / 2);
+    parts.push('<g transform="translate(' + (-OX * PX) + ',' + (-OY * PX) + ') scale(' + PX + ')">' +
+      '<rect class="eyelid" x="' + (ex - 1) + '" y="9" width="4" height="4" fill="' + p.skin + '"/>' +
+      '</g>');
+
+    /* 组装:定位 → 缩放 → 沉底 → 浮动 → 朝向 → 悬停;名牌不随缩放变化 */
+    var g = [];
+    g.push('<g class="turtle" data-id="' + o.id + '" tabindex="0" role="button" aria-label="' + o.name + '" transform="translate(' + o.x + ',' + o.y + ')">');
+    g.push('<title>' + o.name + '</title>');
+    /* 透明触控区让手机用户不必精准点到像素海龟本体 */
+    g.push('<ellipse class="touch-target" cx="7.5" cy="4.5" rx="104" ry="76" fill="transparent"/>');
+    g.push('<g class="unit" transform="scale(' + o.scale + ')">');
+    g.push('<ellipse class="ring" cx="7.5" cy="4.5" rx="88" ry="62" fill="none" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>');
+    g.push('<g class="sink">');
+    g.push('<g class="bob' + (o.static ? ' static' : '') + '" style="--dur:' + (o.bobDur || 3.4) + 's;--delay:' + (o.bobDelay || 0) + 's">');
+    g.push('<g class="flip"' + (o.facing < 0 ? ' transform="scale(-1,1)"' : '') + '>');
+    g.push('<g class="hoverable">');
+    g.push(parts.join(''));
+    g.push('</g></g></g></g>');
+    g.push('</g>');
+    if (o.tag !== false) {
+      g.push('<g class="tag" transform="translate(0,' + ((o.tagY || 82) * o.scale).toFixed(1) + ')">');
+      g.push('<rect x="-38" y="-13" width="76" height="26" rx="13" fill="#ffffff" opacity=".95" stroke="#4fc3cf" stroke-width="2"/>');
+      g.push('<text class="tag-name" x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#0e5a6b">' + o.name + '</text>');
+      g.push('</g>');
+    }
+    g.push('</g>');
+    return g.join('');
+  }
+
+  return { turtleSVG: turtleSVG, _grid: baseGrid, _flipper: flipperGrid };
+})();
+
+</script>
+<script>
+/* ============================================================
+   账号会话与机构工作台
+   单文件版使用 localStorage 保存账号与机构活动
+   ============================================================ */
+(function () {
+  var USERS_KEY = 'turtle-rescue-users-v1';
+  var SESSION_KEY = 'turtle-rescue-session-v1';
+  var ORG_STATE_KEY = 'turtle-rescue-org-activities-v1';
+  var byId = function (id) { return document.getElementById(id); };
+
+  function readJson(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, value) {
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  /* 仅避免直接保存明文密码。正式上线应接入服务端身份认证。 */
+  function passwordHash(text) {
+    var value = 'sea-turtle-v1:' + text;
+    var hash = 2166136261;
+    for (var i = 0; i < value.length; i++) {
+      hash ^= value.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16);
+  }
+
+  function flash(message) {
+    var box = byId('toasts');
+    if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    box.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2800);
+  }
+
+  function loadUsers() {
+    var users = readJson(USERS_KEY, []);
+    if (!Array.isArray(users)) users = [];
+    var publicAccounts = [
+      {
+        id: 'shared-volunteer-org', name: 'BetterBlue 项目成员',
+        email: 'hello@seaturtle.org', role: 'both', orgName: 'BetterBlue',
+        passwordHash: passwordHash('turtle2026')
+      }
+    ];
+    publicAccounts.forEach(function (account) {
+      if (!users.some(function (user) { return user.email === account.email; })) users.push(account);
+    });
+    writeJson(USERS_KEY, users);
+    return users;
+  }
+
+  function saveUsers(users) { writeJson(USERS_KEY, users); }
+
+  function currentUser() {
+    var session = readJson(SESSION_KEY, null);
+    if (!session || !session.id) return null;
+    return session;
+  }
+
+  function setSession(user, activeRole) {
+    var safe = {
+      id: user.id, name: user.name, email: user.email,
+      role: user.role, activeRole: activeRole || user.activeRole || user.role,
+      orgName: user.orgName || ''
+    };
+    writeJson(SESSION_KEY, safe);
+    updateAccountUI();
+  }
+
+  function clearSession() {
+    try { window.localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    updateAccountUI();
+  }
+
+  function openAuth(mode, preferredRole) {
+    var user = currentUser();
+    if (user) {
+      setSession(user, user.activeRole);
+      return;
+    }
+    byId('authModal').hidden = false;
+    document.body.classList.add('no-scroll');
+    switchAuthTab(mode || 'login');
+    if (preferredRole) setRole(preferredRole);
+    setTimeout(function () {
+      var first = byId('authLoginForm').hidden ? byId('registerName') : byId('loginEmail');
+      if (first) first.focus();
+    }, 30);
+  }
+
+  function closeAuth() {
+    byId('authModal').hidden = true;
+    document.body.classList.remove('no-scroll');
+    byId('loginStatus').textContent = '';
+    byId('registerStatus').textContent = '';
+  }
+
+  var authMode = 'login';
+  var loginRole = 'volunteer';
+  var registerRole = 'volunteer';
+
+  function switchAuthTab(mode) {
+    authMode = mode === 'register' ? 'register' : 'login';
+    byId('authLoginForm').hidden = authMode !== 'login';
+    byId('authRegisterForm').hidden = authMode !== 'register';
+    var tabs = document.querySelectorAll('[data-auth-tab]');
+    for (var i = 0; i < tabs.length; i++) {
+      var active = tabs[i].dataset.authTab === authMode;
+      tabs[i].classList.toggle('active', active);
+      tabs[i].setAttribute('aria-selected', String(active));
+    }
+  }
+
+  function setLoginRole(role) {
+    loginRole = role === 'org' ? 'org' : 'volunteer';
+    document.querySelectorAll('[data-login-role]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.loginRole === loginRole);
+    });
+  }
+
+  function setRegisterRole(role) {
+    registerRole = role === 'org' ? 'org' : 'volunteer';
+    document.querySelectorAll('[data-register-role]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.registerRole === registerRole);
+    });
+    var orgField = byId('orgNameField');
+    orgField.hidden = registerRole !== 'org';
+    byId('registerOrgName').required = registerRole === 'org';
+    byId('registerNameLabel').textContent = registerRole === 'org' ? '联系人姓名' : '昵称';
+    byId('registerName').placeholder = registerRole === 'org' ? '负责活动的联系人' : '怎么称呼你？';
+  }
+
+  function setRole(role) {
+    setLoginRole(role);
+    setRegisterRole(role);
+  }
+
+  function updateAccountUI() {
+    var user = currentUser();
+    var authButton = byId('authOpenBtn');
+    var menu = byId('accountMenu');
+    if (!user) {
+      authButton.textContent = '👤 登录 / 注册';
+      authButton.setAttribute('aria-expanded', 'false');
+      menu.hidden = true;
+      return;
+    }
+    var canUseOrg = user.role === 'org' || user.role === 'both';
+    var showingOrg = user.role === 'org' || (user.role === 'both' && user.activeRole === 'org');
+    authButton.textContent = showingOrg ? '🏛️ ' + user.orgName : '👤 ' + user.name;
+    byId('accountName').textContent = showingOrg ? user.orgName : user.name;
+    byId('accountRole').textContent = user.role === 'both'
+      ? '志愿者 / 机构通用账号 · ' + user.email
+      : (canUseOrg ? '机构账号 · ' + user.name : '志愿者账号 · ' + user.email);
+    byId('accountWorkbenchBtn').hidden = !canUseOrg;
+  }
+
+  function loadOrgState() {
+    var state = readJson(ORG_STATE_KEY, {});
+    if (!state || typeof state !== 'object') state = {};
+    if (!state.overrides || typeof state.overrides !== 'object') state.overrides = {};
+    if (!Array.isArray(state.custom)) state.custom = [];
+    return state;
+  }
+
+  function saveOrgState(state) { writeJson(ORG_STATE_KEY, state); }
+
+  function customToOrg(activity) {
+    var requirements = Array.isArray(activity.requirements) ? activity.requirements : [];
+    return {
+      id: activity.id,
+      icon: '🏛️',
+      type: '机构活动',
+      org: activity.orgName,
+      opportunity: activity.title,
+      location: activity.location || '地点待公布',
+      age: activity.age || '详见志愿者要求',
+      cost: '详见机构说明',
+      time: activity.timeLabel || activity.time,
+      _rawTime: activity.time,
+      content: activity.content || '机构自主发布 · 志愿者招募',
+      need: activity.slots ? '最多 ' + activity.slots + ' 人' : '人数待定',
+      roles: requirements,
+      contact: activity.contact || '通过机构工作台联系',
+      contactUrl: '',
+      status: activity.status === 'closed' ? 'closed' : 'open',
+      verified: activity.updatedAt || todaySlash(),
+      animals: ['turtle', 'marine'],
+      regions: ['coastal-north', 'coastal-east', 'coastal-south'],
+      ways: ['onsite'],
+      timeReq: 1,
+      badLimits: [],
+      managed: true,
+      ownerId: activity.ownerId
+    };
+  }
+
+  function publicOrgs() {
+    var state = loadOrgState();
+    var base = (window.TURTLE_DATA && window.TURTLE_DATA.ORGS ? window.TURTLE_DATA.ORGS : []).map(function (org) {
+      var override = state.overrides[org.id];
+      if (!override) return org;
+      var merged = {};
+      Object.keys(org).forEach(function (key) { merged[key] = org[key]; });
+      Object.keys(override).forEach(function (key) { merged[key] = override[key]; });
+      merged.managed = true;
+      return merged;
+    });
+    return base.concat(state.custom.map(customToOrg));
+  }
+
+  function todaySlash() {
+    var d = new Date();
+    return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function todayInput() {
+    var d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    d.setHours(9, 0, 0, 0);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0') + 'T09:00';
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '时间待公布';
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return value;
+    return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' +
+      String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' +
+      String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function ownedActivities() {
+    var user = currentUser();
+    if (!user || (user.role !== 'org' && user.role !== 'both')) return [];
+    var state = loadOrgState();
+    var base = (window.TURTLE_DATA && window.TURTLE_DATA.ORGS ? window.TURTLE_DATA.ORGS : [])
+      .filter(function (org) { return org.org.toLowerCase() === user.orgName.toLowerCase(); })
+      .map(function (org) {
+        var merged = publicOrgs().find(function (item) { return item.id === org.id; }) || org;
+        merged._isManagedBase = true;
+        merged._hasOverride = !!state.overrides[org.id];
+        return merged;
+      });
+    var custom = state.custom
+      .filter(function (activity) { return activity.ownerId === user.id || activity.orgName.toLowerCase() === user.orgName.toLowerCase(); })
+      .map(customToOrg)
+      .map(function (org) { org._isManagedBase = false; return org; });
+    return base.concat(custom);
+  }
+
+  function openDashboard() {
+    var user = currentUser();
+    if (!user) {
+      openAuth('login', 'org');
+      flash('🏛️ 请先使用机构账号登录');
+      return;
+    }
+    if (user.role !== 'org' && user.role !== 'both') {
+      flash('当前是志愿者账号，请退出后使用机构账号登录');
+      openAuth('login', 'org');
+      return;
+    }
+    if (user.role === 'both' && user.activeRole !== 'org') {
+      user.activeRole = 'org';
+      writeJson(SESSION_KEY, user);
+      updateAccountUI();
+    }
+    byId('orgDashTitle').textContent = user.orgName + ' · 机构工作台';
+    byId('orgDashboard').hidden = false;
+    document.body.classList.add('no-scroll');
+    renderManageList();
+    resetActivityForm();
+  }
+
+  function closeDashboard() {
+    byId('orgDashboard').hidden = true;
+    document.body.classList.remove('no-scroll');
+  }
+
+  function renderManageList() {
+    var list = ownedActivities();
+    if (!list.length) {
+      byId('orgManageList').innerHTML = '<div class="org-empty">还没有发布活动。<br>填写右侧表单，发布第一场志愿者招募吧。</div>';
+      return;
+    }
+    byId('orgManageList').innerHTML = list.map(function (activity) {
+      return '<article class="org-manage-item">' +
+        '<h5>' + escapeHtml(activity.opportunity) + '</h5>' +
+        '<p>⏰ ' + escapeHtml(activity.time) + '<br>👥 ' + escapeHtml(activity.need) + '</p>' +
+        '<div class="org-manage-actions">' +
+          '<button type="button" data-edit-activity="' + activity.id + '">✎ 编辑</button>' +
+          (activity._isManagedBase
+            ? (activity._hasOverride ? '<button type="button" class="danger" data-reset-activity="' + activity.id + '">↺ 恢复原信息</button>' : '')
+            : '<button type="button" class="danger" data-delete-activity="' + activity.id + '">删除</button>') +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function escapeHtml(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  function resetActivityForm() {
+    var form = byId('orgActivityForm');
+    form.reset();
+    byId('activityId').value = '';
+    byId('activityTime').value = todayInput();
+    byId('activityStatus').value = 'open';
+    byId('orgFormTitle').textContent = '发布新活动';
+    byId('saveActivityBtn').textContent = '发布活动';
+    byId('activityStatusText').textContent = '';
+  }
+
+  function editActivity(id) {
+    var activity = ownedActivities().find(function (item) { return item.id === id; });
+    if (!activity) return;
+    byId('activityId').value = activity.id;
+    byId('activityTitle').value = activity.opportunity || '';
+    byId('activityTime').value = activity._rawTime || todayInput();
+    byId('activityLocation').value = activity.location || '';
+    byId('activityRequirements').value = (activity.roles || []).join('\n');
+    byId('activityAge').value = activity.age === '未注明' ? '' : (activity.age || '');
+    var match = String(activity.need || '').match(/\d+/);
+    byId('activitySlots').value = match ? match[0] : '';
+    byId('activityContact').value = activity.contact || '';
+    byId('activityStatus').value = activity.status === 'closed' ? 'closed' : 'open';
+    byId('orgFormTitle').textContent = '更新活动信息';
+    byId('saveActivityBtn').textContent = '保存修改';
+    byId('activityStatusText').textContent = activity._isManagedBase
+      ? '原活动时间：' + (activity.time || '待公布') + '。请选择更新后的具体日期与开始时间。'
+      : '修改后点击“保存修改”即可同步到公开页面。';
+    byId('activityTitle').focus();
+  }
+
+  function submitActivity(e) {
+    e.preventDefault();
+    var user = currentUser();
+    if (!user || (user.role !== 'org' && user.role !== 'both')) {
+      flash('请使用机构账号登录后再发布活动');
+      return;
+    }
+    var id = byId('activityId').value;
+    var requirements = byId('activityRequirements').value.split(/\n+/).map(function (line) {
+      return line.trim();
+    }).filter(Boolean);
+    var timeInput = byId('activityTime').value;
+    if (!requirements.length || !timeInput) {
+      byId('activityStatusText').textContent = '请填写活动时间和至少一项志愿者要求。';
+      return;
+    }
+    var state = loadOrgState();
+    var base = (window.TURTLE_DATA.ORGS || []).find(function (org) {
+      return org.id === id && org.org.toLowerCase() === user.orgName.toLowerCase();
+    });
+    var timeLabel = formatDateTime(timeInput);
+    if (base) {
+      state.overrides[id] = {
+        opportunity: byId('activityTitle').value.trim(),
+        time: timeLabel,
+        location: byId('activityLocation').value.trim(),
+        roles: requirements,
+        age: byId('activityAge').value.trim() || '详见志愿者要求',
+        need: byId('activitySlots').value ? '最多 ' + byId('activitySlots').value + ' 人' : '人数待定',
+        contact: byId('activityContact').value.trim() || '通过机构工作台联系',
+        status: byId('activityStatus').value,
+        verified: todaySlash(),
+        managed: true
+      };
+    } else {
+      var existingIndex = state.custom.findIndex(function (item) {
+        return item.id === id && (item.ownerId === user.id || item.orgName.toLowerCase() === user.orgName.toLowerCase());
+      });
+      var activity = {
+        id: id || 'custom-' + Date.now(),
+        ownerId: user.id,
+        orgName: user.orgName,
+        title: byId('activityTitle').value.trim(),
+        time: timeInput,
+        timeLabel: timeLabel,
+        location: byId('activityLocation').value.trim(),
+        requirements: requirements,
+        age: byId('activityAge').value.trim(),
+        slots: byId('activitySlots').value,
+        contact: byId('activityContact').value.trim(),
+        status: byId('activityStatus').value,
+        updatedAt: todaySlash()
+      };
+      if (existingIndex >= 0) state.custom[existingIndex] = activity;
+      else state.custom.unshift(activity);
+    }
+    saveOrgState(state);
+    renderManageList();
+    window.dispatchEvent(new CustomEvent('org-activities-updated'));
+    byId('activityStatusText').textContent = base ? '✅ 活动信息已更新，公开页面已经同步。' : '✅ 新活动已发布，公开页面已经同步。';
+    flash(base ? '✅ 活动时间和志愿者要求已更新' : '✅ 新志愿者活动已发布');
+    if (!base) resetActivityForm();
+    else {
+      var keep = state.overrides[id];
+      byId('activityTime').value = todayInput();
+      byId('orgFormTitle').textContent = '更新活动信息';
+      byId('saveActivityBtn').textContent = '保存修改';
+      byId('activityStatusText').textContent = '✅ 已保存。原活动时间：' + keep.time;
+    }
+  }
+
+  var allUsers = loadUsers();
+  var existingSession = currentUser();
+  if (existingSession && /@demo\.local$/i.test(existingSession.email || '')) {
+    var sharedAccount = allUsers.find(function (user) { return user.email === 'hello@seaturtle.org'; });
+    if (sharedAccount) setSession(sharedAccount, existingSession.role === 'org' ? 'org' : 'volunteer');
+  }
+  updateAccountUI();
+
+  byId('authOpenBtn').addEventListener('click', function () {
+    var user = currentUser();
+    if (!user) { openAuth('login'); return; }
+    var menu = byId('accountMenu');
+    menu.hidden = !menu.hidden;
+    this.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+
+  document.addEventListener('click', function (e) {
+    var wrap = e.target.closest ? e.target.closest('.account-wrap') : null;
+    if (!wrap) {
+      byId('accountMenu').hidden = true;
+      byId('authOpenBtn').setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.querySelectorAll('[data-auth-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () { switchAuthTab(btn.dataset.authTab); });
+  });
+  document.querySelectorAll('[data-login-role]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setLoginRole(btn.dataset.loginRole); });
+  });
+  document.querySelectorAll('[data-register-role]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setRegisterRole(btn.dataset.registerRole); });
+  });
+
+  byId('authModal').addEventListener('click', function (e) {
+    if (e.target.closest('[data-authclose]')) closeAuth();
+  });
+
+  byId('authLoginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = byId('loginEmail').value.trim().toLowerCase();
+    var password = byId('loginPassword').value;
+    var user = loadUsers().find(function (candidate) {
+      return candidate.email.toLowerCase() === email &&
+        (candidate.role === loginRole || candidate.role === 'both') &&
+        candidate.passwordHash === passwordHash(password);
+    });
+    if (!user) {
+      byId('loginStatus').textContent = loginRole === 'org'
+        ? '机构账号、密码或账号类型不正确。'
+        : '志愿者账号、密码或账号类型不正确。';
+      return;
+    }
+    setSession(user, loginRole);
+    closeAuth();
+    flash('欢迎回来，' + (loginRole === 'org' ? user.orgName : user.name));
+    if (loginRole === 'org' && (user.role === 'org' || user.role === 'both')) setTimeout(openDashboard, 220);
+  });
+
+  byId('authRegisterForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = byId('registerEmail').value.trim().toLowerCase();
+    var users = loadUsers();
+    if (users.some(function (user) { return user.email.toLowerCase() === email; })) {
+      byId('registerStatus').textContent = '这个邮箱已经注册过了，请直接登录。';
+      return;
+    }
+    var orgName = byId('registerOrgName').value.trim();
+    if (registerRole === 'org' && !orgName) {
+      byId('registerStatus').textContent = '请填写机构名称。';
+      return;
+    }
+    var user = {
+      id: 'user-' + Date.now(),
+      name: byId('registerName').value.trim(),
+      email: email,
+      role: registerRole,
+      orgName: registerRole === 'org' ? orgName : '',
+      passwordHash: passwordHash(byId('registerPassword').value)
+    };
+    users.push(user);
+    saveUsers(users);
+    setSession(user);
+    closeAuth();
+    flash(registerRole === 'org' ? '机构账号创建成功，可以发布活动了' : '账号创建成功，欢迎加入保护行动');
+    if (registerRole === 'org') setTimeout(openDashboard, 220);
+  });
+
+  byId('orgPortalBtn').addEventListener('click', openDashboard);
+  byId('accountWorkbenchBtn').addEventListener('click', function () {
+    byId('accountMenu').hidden = true;
+    openDashboard();
+  });
+  byId('logoutBtn').addEventListener('click', function () {
+    clearSession();
+    byId('accountMenu').hidden = true;
+    flash('已退出登录');
+  });
+
+  byId('orgDashboard').addEventListener('click', function (e) {
+    if (e.target.closest('[data-orgdashclose]')) closeDashboard();
+  });
+  byId('orgActivityForm').addEventListener('submit', submitActivity);
+  byId('newOrgActivityBtn').addEventListener('click', resetActivityForm);
+  byId('cancelActivityEditBtn').addEventListener('click', resetActivityForm);
+
+  byId('orgManageList').addEventListener('click', function (e) {
+    var edit = e.target.closest('[data-edit-activity]');
+    var remove = e.target.closest('[data-delete-activity]');
+    var reset = e.target.closest('[data-reset-activity]');
+    if (edit) editActivity(edit.dataset.editActivity);
+    if (remove) {
+      if (!confirm('确定删除这场活动吗？删除后无法恢复。')) return;
+      var state = loadOrgState();
+      state.custom = state.custom.filter(function (item) { return item.id !== remove.dataset.deleteActivity; });
+      saveOrgState(state);
+      renderManageList();
+      resetActivityForm();
+      window.dispatchEvent(new CustomEvent('org-activities-updated'));
+      flash('活动已删除');
+    }
+    if (reset) {
+      if (!confirm('恢复该机构最初发布的活动信息吗？')) return;
+      var resetState = loadOrgState();
+      delete resetState.overrides[reset.dataset.resetActivity];
+      saveOrgState(resetState);
+      renderManageList();
+      resetActivityForm();
+      window.dispatchEvent(new CustomEvent('org-activities-updated'));
+      flash('已恢复最初发布的信息');
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!byId('authModal').hidden) closeAuth();
+    if (!byId('orgDashboard').hidden) closeDashboard();
+  });
+
+  window.OrgWorkspace = {
+    publicOrgs: publicOrgs,
+    openAuth: openAuth,
+    openDashboard: openDashboard,
+    currentUser: currentUser
+  };
+})();
+</script>
+<script>
+/* ============================================================
+   海龟救助站 · 主逻辑
+   场景初始化 / 排水与加水 / 刷洗龟池 / 按体型喂食 / 上药 /
+   档案弹窗 / 内容板块(救助档案·小百科·行动指南) / 庆祝
+   ============================================================ */
+(function () {
+  var D = window.TURTLE_DATA;
+  var R = window.TurtleRenderer;
+  var FOODS = D.FOODS;
+
+  var byId = function (id) { return document.getElementById(id); };
+  var svg = byId('sceneSvg');
+  var fx = byId('fxLayer');
+
+  var SIZE_LABEL = { tiny: '幼龟', small: '小海龟', big: '大海龟', xl: '超大海龟' };
+
+  /* 各池的藻类斑点(排水后可刷洗) */
+  /* 藻类斑点:位置避开排水后沉底的海龟,否则点不到 */
+  var SPOTS = [
+    { id: 's1', pool: 'nursery', x: 80, y: 250, r: -12 },
+    { id: 's2', pool: 'small', x: 600, y: 255, r: 12 },
+    { id: 's3', pool: 'big', x: 80, y: 520, r: -10 },
+    { id: 's4', pool: 'big', x: 300, y: 512, r: -6 },
+    { id: 's5', pool: 'xl', x: 920, y: 560, r: 10 },
+    { id: 's6', pool: 'xl', x: 600, y: 508, r: 8 }
+  ];
+  var SPOT_LAYERS = { nursery: 'spotsN', small: 'spotsS', big: 'spotsB', xl: 'spotsX' };
+
+  var state = {
+    tool: null,                    // null | 'brush' | 'med' | 'feed'
+    food: null,                    // null | 'custard' | 'cabbage' | 'pellets'
+    water: 'full',                 // full | draining | drained | refilling
+    cleaned: 0,
+    medicated: 0,
+    fedCount: 0,
+    cleanedSet: {},
+    totals: {
+      spots: SPOTS.length
+    },
+    busy: new Set(),
+    celebrationShown: false,
+    initWound: 0,        // 上药任务总数(固定,不随治疗减少)
+    baseFeed: 0          // 每日喂食任务只算原住民(救助龟的喂食属于成长机制)
+  };
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function turtleById(id) {
+    for (var i = 0; i < D.TURTLES.length; i++) {
+      if (D.TURTLES[i].id === id) return D.TURTLES[i];
+    }
+    return null;
+  }
+  function turtleEl(id) { return svg.querySelector('.turtle[data-id="' + id + '"]'); }
+  function spotById(id) {
+    for (var i = 0; i < SPOTS.length; i++) {
+      if (SPOTS[i].id === id) return SPOTS[i];
+    }
+    return null;
+  }
+  function speciesOf(t) { return D.SPECIES.find(function (s) { return s.id === t.species; }); }
+  function poolDone() { return state.cleaned === state.totals.spots && state.water === 'full'; }
+
+  function needText(t) {
+    return t.wound ? '待上药' : '已康复';
+  }
+
+  /* ---------- 工具光标 ---------- */
+  var CURSORS = {
+    brush: 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><text x="1" y="27" font-size="26">🧹</text></svg>') + '") 5 30, pointer',
+    med: 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><path d="M18 3 C18 3 7 15 7 24 a11 11 0 0 0 22 0 C29 15 18 3 18 3 Z" fill="#9b59d0" opacity=".92"/></svg>') + '") 5 30, pointer',
+    release: 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><text x="1" y="27" font-size="26">🌊</text></svg>') + '") 5 30, pointer'
+  };
+  svg.style.setProperty('--cursor-brush', CURSORS.brush);
+  svg.style.setProperty('--cursor-med', CURSORS.med);
+  svg.style.setProperty('--cursor-release', CURSORS.release);
+  setFeedCursor();
+
+  function setFeedCursor() {
+    var icon = state.food ? FOODS[state.food].icon : '🍽️';
+    svg.style.setProperty('--cursor-feed', 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><text x="1" y="27" font-size="26">' + icon + '</text></svg>') + '") 5 30, pointer');
+  }
+
+  /* ---------- 场景搭建 ---------- */
+  function waveD(x0, y, amp, seg) {
+    var d = 'M' + x0 + ' ' + y + ' q 20 ' + (-amp) + ' 40 0';
+    for (var i = 0; i < seg; i++) d += ' t 40 0';
+    return d;
+  }
+
+  function buildSpots() {
+    Object.keys(SPOT_LAYERS).forEach(function (pool) {
+      var layer = byId(SPOT_LAYERS[pool]);
+      if (!layer) return;
+      layer.innerHTML = SPOTS.filter(function (s) { return s.pool === pool; }).map(spotSVG).join('');
+    });
+  }
+
+  function spotSVG(s) {
+    return '<g class="algae-spot" data-spot="' + s.id + '" tabindex="0" role="button" aria-label="池壁上的藻类">' +
+      '<title>藻类</title>' +
+      '<ellipse class="touch-target" cx="' + s.x + '" cy="' + s.y + '" rx="48" ry="34" fill="transparent"/>' +
+      '<ellipse class="spot-ring" cx="' + s.x + '" cy="' + s.y + '" rx="36" ry="24"/>' +
+      '<ellipse cx="' + s.x + '" cy="' + s.y + '" rx="27" ry="16" fill="#5c7a3a" opacity=".85" transform="rotate(' + s.r + ' ' + s.x + ' ' + s.y + ')"/>' +
+      '<ellipse cx="' + (s.x - 10) + '" cy="' + (s.y - 6) + '" rx="12" ry="8" fill="#6f8f47" opacity=".9"/>' +
+      '<circle cx="' + (s.x + 8) + '" cy="' + (s.y + 6) + '" r="2.2" fill="#42592a"/>' +
+      '<circle cx="' + (s.x - 16) + '" cy="' + (s.y + 8) + '" r="1.8" fill="#42592a"/>' +
+      '<circle cx="' + (s.x + 2) + '" cy="' + (s.y - 9) + '" r="1.6" fill="#42592a"/>' +
+      '</g>';
+  }
+
+  function buildScene() {
+    var layer = byId('turtlesLayer');
+    var bobDur = [3.4, 4.1, 3.8, 4.6, 3.6, 3.2];
+    var bobDelay = [0, -1.2, -2.2, -0.6, -1.8, -2.6];
+    layer.innerHTML = D.TURTLES.map(function (t, i) {
+      return R.turtleSVG(speciesOf(t), {
+        uid: t.id, id: t.id, name: t.name,
+        x: t.pos.x, y: t.pos.y, scale: t.scale, facing: t.facing, tagY: t.tagY,
+        wound: t.wound, woundPos: t.woundPos, juvenile: t.juvenile,
+        bobDur: bobDur[i], bobDelay: bobDelay[i]
+      });
+    }).join('');
+    applySink();
+  }
+
+  /* 排水后海龟沉到所在池子的池底(带少量水平错位,避免完全重叠) */
+  function applySink() {
+    var poolCount = {};
+    D.TURTLES.forEach(function (t) {
+      var n = poolCount[t.pool] = (poolCount[t.pool] || 0);
+      poolCount[t.pool]++;
+      var g = turtleEl(t.id);
+      if (!g) return;
+      var sinkLocal = Math.max(0, ((t.floorY || 560) - 6 - (t.pos.y + 48 * t.scale)) / t.scale);
+      var sinkEl = g.querySelector('.sink');
+      if (sinkEl) {
+        sinkEl.style.setProperty('--sink', sinkLocal.toFixed(1) + 'px');
+        sinkEl.style.setProperty('--sx', (((n % 3) - 1) * 18).toFixed(0) + 'px');
+      }
+    });
+  }
+
+  /* ---------- 孵化滩:接力救助(保存在浏览器本地,下一位访客可见) ---------- */
+  var STORE_KEY = 'turtle-rescue-hatchlings-v1';
+  var POS_KEY = 'turtle-rescue-pos-v1';
+  var MAX_RESCUED = 6;
+  var POOL_NAMES = { nursery: '幼龟池', small: '小海龟池', big: '大海龟池', xl: '超大海龟池' };
+  var POOL_BOUNDS = {
+    nursery: { x0: 46, x1: 330, y0: 150, y1: 400 },
+    small: { x0: 350, x1: 634, y0: 150, y1: 400 },
+    big: { x0: 46, x1: 470, y0: 470, y1: 700 },
+    xl: { x0: 490, x1: 954, y0: 470, y1: 700 }
+  };
+  /* 各池给被救助海龟预留的位置(互不重叠的网格) */
+  var GROW_POS = {
+    nursery: [[90, 260], [170, 260], [250, 260], [90, 336], [170, 336], [250, 336]],
+    small: [[405, 235], [568, 245]],
+    big: [[300, 520], [150, 520]],
+    xl: [[565, 525], [565, 615]]
+  };
+  var BEACH_POS = [[695, 235, -1], [787, 235, 1], [879, 235, -1]];
+  var MOTHER_POS = [[735, 340], [880, 345]];
+  var BEACH_SPECIES = ['green', 'green', 'green', 'olive', 'olive', 'loggerhead', 'loggerhead', 'hawksbill'];
+  var beachHatchlings = [];
+  var beachMothers = [];
+
+  function loadSaved() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHatchlings(list) {
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  /* 访问次数:放归的海龟按访问次数洄游归来产卵 */
+  var VISIT_KEY = 'turtle-rescue-visits';
+  function loadVisits() {
+    try { return parseInt(window.localStorage.getItem(VISIT_KEY), 10) || 0; } catch (e) { return 0; }
+  }
+  function saveVisits(n) {
+    try { window.localStorage.setItem(VISIT_KEY, String(n)); } catch (e) {}
+  }
+
+  function speciesFood(speciesId) {
+    if (speciesId === 'green') return 'pellets';
+    if (speciesId === 'loggerhead') return 'crab';
+    if (speciesId === 'leatherback') return 'jellyfish';
+    return 'shrimp';
+  }
+
+  /* 按成长阶段决定所在池子与位置 */
+  function rescuePos(entry, idx) {
+    var g = Math.min(entry.growth || 0, 3);
+    var pool = D.GROWTH[g].pool;
+    var slots = GROW_POS[pool];
+    return slots[idx % slots.length];
+  }
+
+  function floorYOf(pool) {
+    return (pool === 'big' || pool === 'xl') ? 672 : 372;
+  }
+
+  function activeSaved() {
+    return loadSaved().filter(function (e) { return !e.released; });
+  }
+
+  function makeRescuedTurtle(entry, idx) {
+    var g = Math.min(entry.growth || 0, 3);
+    var info = D.GROWTH[g];
+    var pos = rescuePos(entry, idx);
+    return {
+      id: entry.id, name: entry.name, species: entry.species,
+      size: 'tiny', food: info.food || speciesFood(entry.species),
+      pool: info.pool, floorY: floorYOf(info.pool), juvenile: g === 0,
+      pos: { x: pos[0], y: pos[1] }, scale: info.scale,
+      facing: idx % 2 ? -1 : 1, tagY: 70,
+      weight: '约 100 克', rescued: '今天',
+      story: '它是在孵化滩被亲手救助并命名的小海龟,正在基地里疗养长大。喂它吃东西,它会经历完整的成长过程,并搬到合适的池子里。',
+      need: '', wound: false, woundPos: null, fed: false,
+      rescuedTurtle: true, growth: g, entryId: entry.id,
+      releaseReady: !!entry.releaseReady
+    };
+  }
+
+  /* 被救助的幼龟:每喂一次长一阶,喂满后放归大海 */
+  function growRescued(t) {
+    var saved = loadSaved();
+    var entry = null;
+    for (var i = 0; i < saved.length; i++) {
+      if (saved[i].id === t.entryId) entry = saved[i];
+    }
+    if (!entry || entry.released) return;
+    entry.growth = (entry.growth || 0) + 1;
+    if (entry.growth >= D.GROW_MAX) {
+      /* 完全长大:进入待放归状态,由用户亲手送它回归大海 */
+      entry.releaseReady = true;
+      saveHatchlings(saved);
+      t.releaseReady = true;
+      t.growth = 3;
+      buildScene();
+      renderStories();
+      refreshAll();
+      toast('🌊 ' + t.name + ' 已经完全长大!点工具栏的「🌊 放归大海」,亲手送它回归海洋');
+      return;
+    }
+    saveHatchlings(saved);
+    var info = D.GROWTH[entry.growth];
+    var moved = info.pool !== t.pool;
+    t.growth = entry.growth;
+    t.scale = info.scale;
+    t.juvenile = false;
+    t.food = info.food || speciesFood(t.species);
+    t.pool = info.pool;
+    t.floorY = floorYOf(info.pool);
+    var pos = rescuePos(entry, saved.indexOf(entry));
+    t.pos.x = pos[0];
+    t.pos.y = pos[1];
+    buildScene();
+    renderStories();
+    toast('🌱 ' + t.name + ' 长大了一点!现在是「' + info.name + '」' + (moved ? ',搬进了' + POOL_NAMES[info.pool] : ''));
+  }
+
+  function nextName() {
+    var used = {};
+    D.TURTLES.forEach(function (t) { used[t.name] = true; });
+    for (var i = 0; i < D.NAMES.length; i++) {
+      if (!used[D.NAMES[i]]) return D.NAMES[i];
+    }
+    return '小龟' + (D.TURTLES.length + 1);
+  }
+
+  function buildBeach() {
+    var layer = byId('beachLayer');
+    var savedAll = loadSaved();
+    var active = activeSaved();
+    var left = MAX_RESCUED - active.length;
+    var visits = loadVisits();
+    beachHatchlings = [];
+    beachMothers = [];
+    var html = '';
+
+    /* 放归的海龟洄游归来产卵 */
+    savedAll.filter(function (e) {
+      return e.released && !e.laid && e.returnAt && e.returnAt <= visits;
+    }).forEach(function (m, i) {
+      beachMothers.push(m);
+      var pos = MOTHER_POS[i % MOTHER_POS.length];
+      html += '<g class="mother-turtle" data-mother="' + m.id + '">' +
+        '<g transform="translate(' + pos[0] + ',' + pos[1] + ')">' +
+        R.turtleSVG(speciesOf({ species: m.species }), {
+          uid: 'mother-' + m.id, id: 'mother-' + m.id, name: '洄游归来的 ' + m.name,
+          x: 0, y: 0, scale: .7, facing: -1, tag: false, static: true,
+          wound: false, woundPos: null
+        }) +
+        '</g>' +
+        '<ellipse cx="' + (pos[0] - 40) + '" cy="' + (pos[1] + 42) + '" rx="30" ry="11" fill="#e3c98f" stroke="#c8a862" stroke-width="2"/>' +
+        '<circle cx="' + (pos[0] - 48) + '" cy="' + (pos[1] + 38) + '" r="5" fill="#fdf6e8" stroke="#d9c9a0" stroke-width="1.5"/>' +
+        '<circle cx="' + (pos[0] - 38) + '" cy="' + (pos[1] + 40) + '" r="5" fill="#fdf6e8" stroke="#d9c9a0" stroke-width="1.5"/>' +
+        '<circle cx="' + (pos[0] - 43) + '" cy="' + (pos[1] + 32) + '" r="4" fill="#fdf6e8" stroke="#d9c9a0" stroke-width="1.5"/>' +
+        '<text x="' + pos[0] + '" y="' + (pos[1] - 58) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#8a6d3b">🐢 ' + m.name + ' 洄游归来产卵</text>' +
+        '</g>';
+    });
+
+    if (left <= 0) {
+      layer.innerHTML = html + '<text x="820" y="385" text-anchor="middle" font-size="12" fill="#8a6d3b">幼龟池里已经住满啦</text>';
+      return;
+    }
+    var n = Math.min(3 - beachMothers.length, left);
+    for (var i = 0; i < n; i++) {
+      var species = BEACH_SPECIES[Math.floor(Math.random() * BEACH_SPECIES.length)];
+      var p = BEACH_POS[i];
+      beachHatchlings.push({ species: species, pos: [p[0], p[1]], facing: p[2] });
+      html += '<g class="beach-turtle" data-beach="' + i + '" transform="translate(' + p[0] + ',' + p[1] + ')">' +
+        R.turtleSVG(speciesOf({ species: species }), {
+          uid: 'beach-' + i, id: 'beach-' + i, name: '刚破壳的小海龟',
+          x: 0, y: 0, scale: .4, facing: p[2], tag: false, static: true,
+          wound: false, woundPos: null
+        }) +
+        '</g>';
+    }
+    layer.innerHTML = html;
+  }
+
+  /* 产卵:点一下送别,她的宝宝会继续在孵化滩等待救助 */
+  function handleMother(el) {
+    var id = el.dataset.mother;
+    var saved = loadSaved();
+    var entry = null;
+    for (var i = 0; i < saved.length; i++) {
+      if (saved[i].id === id) entry = saved[i];
+    }
+    if (!entry || entry.laid || state.busy.has('mother')) return;
+    state.busy.add('mother');
+    var pos = [735, 340];
+    for (var j = 0; j < beachMothers.length; j++) {
+      if (beachMothers[j].id === id) pos = MOTHER_POS[j % MOTHER_POS.length];
+    }
+    addSparkles(pos[0], pos[1], 8);
+    setTimeout(function () {
+      entry.laid = true;
+      saveHatchlings(saved);
+      buildBeach();
+      toast('🐢 ' + entry.name + ' 产完卵,回到大海了!她的宝宝会在孵化滩破壳');
+      state.busy.delete('mother');
+    }, 900);
+  }
+
+  var pendingRescue = null; // 等待命名的小海龟
+
+  function rescueHatchling(el) {
+    var idx = parseInt(el.dataset.beach, 10);
+    var h = beachHatchlings[idx];
+    if (!h || state.busy.has('beach')) return;
+    state.busy.add('beach');
+    var saved = activeSaved();
+    var spot = GROW_POS.nursery[saved.length % GROW_POS.nursery.length];
+    /* 小海龟走向幼龟池 */
+    var fxG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    fxG.setAttribute('class', 'hatch-walk');
+    fxG.setAttribute('transform', 'translate(' + h.pos[0] + ',' + h.pos[1] + ')');
+    fxG.style.setProperty('--tx', spot[0] + 'px');
+    fxG.style.setProperty('--ty', spot[1] + 'px');
+    fxG.innerHTML = R.turtleSVG(speciesOf({ species: h.species }), {
+      uid: 'walk', id: 'walk', name: '', x: 0, y: 0, scale: .4,
+      facing: h.facing, tag: false, static: true, wound: false, woundPos: null
+    });
+    fx.appendChild(fxG);
+    el.style.display = 'none';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { fxG.classList.add('go'); });
+    });
+    setTimeout(function () {
+      fxG.remove();
+      pendingRescue = { species: h.species };
+      byId('nameInput').value = nextName();
+      byId('nameModal').hidden = false;
+      document.body.classList.add('no-scroll');
+      byId('nameInput').focus();
+      byId('nameInput').select();
+      state.busy.delete('beach');
+    }, 1700);
+  }
+
+  function confirmName() {
+    if (!pendingRescue) return;
+    var name = byId('nameInput').value.trim() || nextName();
+    var saved = activeSaved();
+    var entry = {
+      id: 'rescued-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+      name: name,
+      species: pendingRescue.species,
+      growth: 0
+    };
+    saved.push(entry);
+    saveHatchlings(saved);
+    D.TURTLES.push(makeRescuedTurtle(entry, saved.length - 1));
+    byId('nameModal').hidden = true;
+    document.body.classList.remove('no-scroll');
+    pendingRescue = null;
+    buildScene();
+    renderStories();
+    refreshAll();
+    toast('🐣 你救下了小海龟「' + name + '」!它正在幼龟池疗养,喂它吃东西就会慢慢长大');
+  }
+
+  /* ---------- 特效 ---------- */
+  function addFxGroup(inner, ttl) {
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'fx-group');
+    g.innerHTML = inner;
+    fx.appendChild(g);
+    if (ttl) setTimeout(function () { g.remove(); }, ttl);
+  }
+
+  function addBubbles(x, y, n) {
+    var inner = '';
+    for (var i = 0; i < n; i++) {
+      inner += '<circle class="bubble" cx="' + (x + rand(-14, 14)).toFixed(1) + '" cy="' + (y + rand(-10, 10)).toFixed(1) + '" r="' + rand(3, 8).toFixed(1) + '" fill="#ffffff" opacity=".65" stroke="#9adfef" stroke-width="1.5" style="animation-delay:' + rand(0, .25).toFixed(2) + 's"/>';
+    }
+    addFxGroup(inner, 1200);
+  }
+
+  function addSparkles(x, y, n) {
+    var plus = 'M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z';
+    var inner = '';
+    for (var i = 0; i < n; i++) {
+      var px = (x + rand(-24, 24)).toFixed(1), py = (y + rand(-20, 20)).toFixed(1);
+      inner += '<g transform="translate(' + px + ',' + py + ')"><path class="sparkle" d="' + plus + '" fill="#ffd166" style="animation-delay:' + rand(0, .2).toFixed(2) + 's"/></g>';
+    }
+    addFxGroup(inner, 1200);
+  }
+
+  function addHearts(x, y) {
+    var inner = '';
+    [[-26, 0], [8, -12], [26, 4]].forEach(function (d) {
+      inner += '<text class="fx-heart" x="' + (x + d[0]) + '" y="' + (y + d[1]) + '" font-size="20">💙</text>';
+    });
+    addFxGroup(inner, 1400);
+  }
+
+  function addFood(x, y, icon) {
+    addFxGroup('<text class="food-fx" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="26">' + icon + '</text>', 1100);
+  }
+
+  function woundScenePos(t) {
+    var dx = t.woundPos[0], dy = t.woundPos[1];
+    return [t.pos.x + (t.facing > 0 ? dx : -dx) * t.scale, t.pos.y + dy * t.scale];
+  }
+
+  /* ---------- 照顾动作 ---------- */
+  function doMed(t, g) {
+    if (!t.wound) {
+      toast('💜 ' + t.name + ' 没有伤口哦,去看看别的海龟吧');
+      return;
+    }
+    state.busy.add(t.id);
+    var wp = woundScenePos(t);
+    addFxGroup('<circle class="potassium" cx="' + wp[0].toFixed(1) + '" cy="' + wp[1].toFixed(1) + '" r="15" fill="#8e44ad" opacity=".9"/>', 2000);
+    g.classList.add('wiggling');
+    setTimeout(function () {
+      addSparkles(wp[0], wp[1], 7);
+      g.classList.remove('wiggling');
+      g.classList.add('happy');
+      var wound = g.querySelectorAll('.wound');
+      wound.forEach(function (el) { el.classList.add('healing'); });
+      setTimeout(function () {
+        wound.forEach(function (el) { el.remove(); });
+        g.classList.remove('happy');
+      }, 700);
+      t.wound = false;
+      toast('💜 已为 ' + t.name + ' 涂上高锰酸钾,伤口会慢慢好起来的');
+      refreshAll();
+      state.busy.delete(t.id);
+      updateMobileCare();
+    }, 1000);
+  }
+
+  function handleFeed(t, g) {
+    if (t.fed) { toast('🍽️ ' + t.name + ' 已经吃饱啦'); return; }
+    if (!state.food) { toast('🍽️ 先在上方食物盘里选一种食物,再点击海龟'); return; }
+    var f = FOODS[state.food];
+    if (t.food !== state.food) {
+      var right = FOODS[t.food];
+      toast('❌ ' + t.name + '(' + speciesOf(t).name + ')不吃' + f.name + ',它该吃' + right.name);
+      return;
+    }
+    state.busy.add('feed-' + t.id);
+    var mx = t.pos.x + (t.facing > 0 ? 1 : -1) * 100 * t.scale;
+    var my = t.pos.y - 26 * t.scale;
+    addFood(mx, my, f.icon);
+    g.classList.add('happy');
+    setTimeout(function () {
+      t.fed = true;
+      addHearts(mx, my - 30);
+      toast('🍽️ ' + t.name + ' 开心地吃下' + f.name + '!');
+      if (t.rescuedTurtle) growRescued(t);
+      refreshAll();
+      state.busy.delete('feed-' + t.id);
+      updateMobileCare();
+      setTimeout(function () { g.classList.remove('happy'); }, 600);
+    }, 950);
+  }
+
+  /* 放归仪式:成体海龟游向大海 */
+  function doRelease(t) {
+    if (!t.releaseReady) { toast('🌊 ' + t.name + ' 还没到放归的时候哦,再喂它几次吧'); return; }
+    state.busy.add('release-' + t.id);
+    var fxG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    fxG.setAttribute('class', 'swim-away');
+    fxG.setAttribute('transform', 'translate(' + t.pos.x + ',' + t.pos.y + ')');
+    fxG.style.setProperty('--tx', '1120px');
+    fxG.style.setProperty('--ty', '-160px');
+    fxG.innerHTML = R.turtleSVG(speciesOf(t), {
+      uid: 'away', id: 'away', name: '', x: 0, y: 0, scale: t.scale,
+      facing: t.facing, tag: false, static: true, wound: false, woundPos: null
+    });
+    fx.appendChild(fxG);
+    addSparkles(t.pos.x, t.pos.y, 8);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { fxG.classList.add('go'); });
+    });
+    setTimeout(function () {
+      fxG.remove();
+      var saved = loadSaved();
+      for (var i = 0; i < saved.length; i++) {
+        if (saved[i].id === t.entryId) {
+          saved[i].released = true;
+          saved[i].releaseReady = false;
+          saved[i].returnAt = loadVisits() + 1; // 下一次访问洄游归来产卵
+        }
+      }
+      saveHatchlings(saved);
+      var idx = D.TURTLES.indexOf(t);
+      if (idx >= 0) D.TURTLES.splice(idx, 1);
+      buildScene();
+      renderStories();
+      refreshAll();
+      toast('🌊 ' + t.name + ' 回归了大海!下一次打开网站,它或许会回到孵化滩产卵');
+      state.busy.delete('release-' + t.id);
+    }, 2100);
+  }
+
+  function handleSpot(spot) {
+    var id = spot.dataset.spot;
+    if (state.cleanedSet[id]) return;
+    if (state.tool === 'med') { toast('💜 高锰酸钾是给海龟的伤口消毒用的哦'); return; }
+    if (state.tool === 'feed') { toast('🍽️ 食物是给海龟吃的,池壁请用扫帚'); return; }
+    if (state.tool !== 'brush') { toast('🧹 想刷洗池子?先选择「清洗扫帚」'); return; }
+    if (state.water !== 'drained') { toast('🚰 池里还有水:先点「排水」把水排掉'); return; }
+    state.busy.add('spot-' + id);
+    var s = spotById(id);
+    spot.classList.add('fading');
+    addBubbles(s.x, s.y + 12, 7);
+    setTimeout(function () {
+      spot.remove();
+      state.cleanedSet[id] = true;
+      state.cleaned++;
+      toast('🧽 刷掉一块藻类!(' + state.cleaned + '/' + state.totals.spots + ')');
+      refreshAll();
+      state.busy.delete('spot-' + id);
+      updateMobileCare();
+    }, 500);
+  }
+
+  /* ---------- 点击与键盘 ---------- */
+  function handleTurtle(t, g) {
+    if (state.busy.has(t.id)) return;
+    if (state.tool === 'brush') { toast('🧹 扫帚是用来清洗池子的:先「排水」,再点击藻类刷洗'); return; }
+    if (state.tool === 'med') { doMed(t, g); return; }
+    if (state.tool === 'feed') { handleFeed(t, g); return; }
+    if (state.tool === 'release') { doRelease(t); return; }
+    openModal(t);
+  }
+
+  function handleSceneClick(el) {
+    var beachEl = el.closest ? el.closest('[data-beach]') : null;
+    if (beachEl) { rescueHatchling(beachEl); return; }
+    var motherEl = el.closest ? el.closest('[data-mother]') : null;
+    if (motherEl) { handleMother(motherEl); return; }
+    var spot = el.closest ? el.closest('.algae-spot') : null;
+    if (spot) { handleSpot(spot); return; }
+    var g = el.closest ? el.closest('.turtle') : null;
+    if (!g) return;
+    handleTurtle(turtleById(g.dataset.id), g);
+  }
+
+  svg.addEventListener('click', function (e) {
+    if (Date.now() - dragEndTime < 250) return;  // 拖动刚结束:忽略这一次点击
+    handleSceneClick(e.target);
+  });
+
+  svg.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target;
+    var spot = el.closest ? el.closest('.algae-spot') : null;
+    if (spot) { e.preventDefault(); handleSpot(spot); return; }
+    var g = el.closest ? el.closest('.turtle') : null;
+    if (!g) return;
+    e.preventDefault();
+    handleTurtle(turtleById(g.dataset.id), g);
+  });
+
+  /* ---------- 拖动海龟(自由摆放,避免叠在一起) ---------- */
+  var drag = null;
+  var dragEndTime = 0;
+
+  function loadPositions() {
+    try {
+      var raw = window.localStorage.getItem(POS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function savePositions(map) {
+    try { window.localStorage.setItem(POS_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+  function clampToPool(t, x, y) {
+    var b = POOL_BOUNDS[t.pool];
+    if (!b) return [x, y];
+    var mx = 50 * t.scale, my = 30 * t.scale;
+    return [
+      Math.min(Math.max(x, b.x0 + mx), b.x1 - mx),
+      Math.min(Math.max(y, b.y0 + my), b.y1 - my)
+    ];
+  }
+
+  svg.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest ? e.target.closest('.turtle') : null;
+    if (!g) return;
+    var t = turtleById(g.dataset.id);
+    if (!t || state.busy.has(t.id)) return;
+    /* 不做 preventDefault / 指针捕获:否则会吞掉点击事件,导致喂食、上药失灵 */
+    drag = { id: t.id, startX: e.clientX, startY: e.clientY, origX: t.pos.x, origY: t.pos.y, moved: false };
+  });
+
+  svg.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var t = turtleById(drag.id);
+    if (!t) return;
+    var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+    drag.moved = true;
+    var rect = svg.getBoundingClientRect();
+    var k = 1000 / (rect.width || 1000);
+    var p = clampToPool(t, drag.origX + dx * k, drag.origY + dy * k);
+    t.pos.x = p[0];
+    t.pos.y = p[1];
+    var g = turtleEl(t.id);
+    if (g) {
+      g.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ')');
+      g.classList.add('dragging');
+    }
+  });
+
+  function endDrag() {
+    if (!drag) return;
+    var t = turtleById(drag.id);
+    if (drag.moved && t) {
+      var map = loadPositions();
+      map[t.id] = [Math.round(t.pos.x), Math.round(t.pos.y)];
+      savePositions(map);
+      dragEndTime = Date.now();
+    }
+    var g = turtleEl(drag.id);
+    if (g) g.classList.remove('dragging');
+    drag = null;
+  }
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+
+  /* ---------- 工具选择 ---------- */
+  function hintFor(tool) {
+    if (tool === 'brush') {
+      return state.water === 'drained'
+        ? '🧹 点击池壁和池底的藻类(带光圈),刷洗干净'
+        : '🧹 先点「🚰 排水」,再刷洗池壁和池底的藻类';
+    }
+    if (tool === 'med') return '💜 点击有伤口的海龟(带黄色光圈),涂上高锰酸钾消毒';
+    if (tool === 'release') return '🌊 点击头顶蓝色光圈的成年海龟,亲手送它回归大海';
+    if (tool === 'feed') {
+      return state.food
+        ? '🍽️ 点击还没吃饱的海龟,喂它吃' + FOODS[state.food].name
+        : '🍽️ 先在上方食物盘里选一种食物,再点击海龟';
+    }
+    return '👆 点击海龟认识它,或选择工具参与基地的日常护理';
+  }
+
+  function markTargets() {
+    var spots = svg.querySelectorAll('.algae-spot');
+    for (var i = 0; i < spots.length; i++) {
+      spots[i].classList.toggle('targetable',
+        state.tool === 'brush' && state.water === 'drained' && !state.cleanedSet[spots[i].dataset.spot]);
+    }
+    D.TURTLES.forEach(function (t) {
+      var g = turtleEl(t.id);
+      if (!g) return;
+      g.classList.toggle('targetable',
+        (state.tool === 'med' && t.wound) || (state.tool === 'feed' && !t.fed));
+    });
+  }
+
+  function selectTool(tool) {
+    state.tool = (state.tool === tool) ? null : tool;
+    byId('toolBrush').classList.toggle('active', state.tool === 'brush');
+    byId('toolMed').classList.toggle('active', state.tool === 'med');
+    byId('toolFeed').classList.toggle('active', state.tool === 'feed');
+    byId('toolRelease').classList.toggle('active', state.tool === 'release');
+    byId('toolBrush').setAttribute('aria-pressed', String(state.tool === 'brush'));
+    byId('toolMed').setAttribute('aria-pressed', String(state.tool === 'med'));
+    byId('toolFeed').setAttribute('aria-pressed', String(state.tool === 'feed'));
+    byId('toolRelease').setAttribute('aria-pressed', String(state.tool === 'release'));
+    svg.classList.toggle('tool-brush', state.tool === 'brush');
+    svg.classList.toggle('tool-med', state.tool === 'med');
+    svg.classList.toggle('tool-feed', state.tool === 'feed');
+    svg.classList.toggle('tool-release', state.tool === 'release');
+    byId('foodPanel').hidden = state.tool !== 'feed';
+    if (state.tool !== 'feed') state.food = null;
+    updateFoodUI();
+  }
+
+  function updateFoodUI() {
+    var btns = byId('foodPanel').querySelectorAll('.food-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].dataset.food === state.food);
+    }
+    setFeedCursor();
+    byId('hintText').textContent = hintFor(state.tool);
+    markTargets();
+    updateMobileCare();
+  }
+
+  byId('toolBrush').addEventListener('click', function () { selectTool('brush'); });
+  byId('toolMed').addEventListener('click', function () { selectTool('med'); });
+  byId('toolFeed').addEventListener('click', function () { selectTool('feed'); });
+  byId('toolRelease').addEventListener('click', function () { selectTool('release'); });
+
+  byId('foodPanel').addEventListener('click', function (e) {
+    if (e.target.closest('#foodPanelClose')) {
+      selectTool(null);
+      return;
+    }
+    var btn = e.target.closest ? e.target.closest('.food-btn') : null;
+    if (!btn) return;
+    var food = btn.dataset.food;
+    state.food = (state.food === food) ? null : food;
+    updateFoodUI();
+    if (state.food && window.matchMedia('(max-width: 820px)').matches) {
+      byId('foodPanel').hidden = true;
+    }
+  });
+
+  /* ---------- 排水与加水 ---------- */
+  byId('btnDrain').addEventListener('click', function () {
+    if (state.water !== 'full') return;
+    state.water = 'draining';
+    byId('btnDrain').disabled = true;
+    svg.classList.add('drained');
+    updateMobileCare();
+    setTimeout(function () {
+      state.water = 'drained';
+      byId('btnFill').disabled = false;
+      byId('hintText').textContent = hintFor(state.tool);
+      toast('🚰 水排空啦!快用「清洗扫帚」刷洗池底的藻类');
+      markTargets();
+      updateMobileCare();
+    }, 1500);
+  });
+
+  byId('btnFill').addEventListener('click', function () {
+    if (state.water !== 'drained') return;
+    if (state.cleaned < state.totals.spots) {
+      toast('🧽 池子还没刷干净(' + state.cleaned + '/' + state.totals.spots + '),先刷完藻类再加新水吧');
+      return;
+    }
+    state.water = 'refilling';
+    byId('btnFill').disabled = true;
+    svg.classList.remove('drained');
+    updateMobileCare();
+    setTimeout(function () {
+      state.water = 'full';
+      byId('btnDrain').disabled = false;
+      byId('hintText').textContent = hintFor(state.tool);
+      toast('💧 清水注满龟池,焕然一新!');
+      refreshAll();
+      updateMobileCare();
+    }, 1500);
+  });
+
+  /* ---------- 手机快捷护理:用一个大按钮完成当前下一步 ---------- */
+  function updateMobileCare() {
+    var button = byId('mobileNextTask');
+    if (!button) return;
+    button.disabled = false;
+    if (state.water === 'draining') {
+      button.textContent = '🚰 正在排水…';
+      button.disabled = true;
+      return;
+    }
+    if (state.water === 'refilling') {
+      button.textContent = '💧 正在注入清水…';
+      button.disabled = true;
+      return;
+    }
+    if (state.busy.size) {
+      button.textContent = '🐢 正在护理，请稍候…';
+      button.disabled = true;
+      return;
+    }
+    if (state.water === 'full') {
+      button.textContent = '① 排水，准备清洗龟池';
+      return;
+    }
+    if (state.cleaned < state.totals.spots) {
+      button.textContent = '② 清理下一处藻类 (' + state.cleaned + '/' + state.totals.spots + ')';
+      return;
+    }
+    if (state.water === 'drained') {
+      button.textContent = '③ 注满清水，龟池焕新';
+      return;
+    }
+    var wounded = D.TURTLES.find(function (t) { return t.wound; });
+    if (wounded) {
+      button.textContent = '④ 为 ' + wounded.name + ' 上药';
+      return;
+    }
+    var hungry = D.TURTLES.find(function (t) { return !t.rescuedTurtle && !t.fed; });
+    if (hungry) {
+      button.textContent = '⑤ 按食谱喂 ' + hungry.name;
+      return;
+    }
+    button.textContent = '✅ 今日护理任务已完成';
+    button.disabled = true;
+  }
+
+  function runMobileNextTask() {
+    if (state.water === 'full') {
+      byId('btnDrain').click();
+      return;
+    }
+    if (state.cleaned < state.totals.spots) {
+      if (state.tool !== 'brush') selectTool('brush');
+      var nextSpot = svg.querySelector('.algae-spot:not(.fading)');
+      if (nextSpot) handleSpot(nextSpot);
+      return;
+    }
+    if (state.water === 'drained') {
+      byId('btnFill').click();
+      return;
+    }
+    var wounded = D.TURTLES.find(function (t) { return t.wound; });
+    if (wounded) {
+      if (state.tool !== 'med') selectTool('med');
+      var woundEl = turtleEl(wounded.id);
+      if (woundEl) handleTurtle(wounded, woundEl);
+      return;
+    }
+    var hungry = D.TURTLES.find(function (t) { return !t.rescuedTurtle && !t.fed; });
+    if (hungry) {
+      if (state.tool !== 'feed') selectTool('feed');
+      state.food = hungry.food;
+      byId('foodPanel').hidden = true;
+      updateFoodUI();
+      var hungryEl = turtleEl(hungry.id);
+      if (hungryEl) handleTurtle(hungry, hungryEl);
+      return;
+    }
+    updateMobileCare();
+  }
+
+  byId('mobileNextTask').addEventListener('click', runMobileNextTask);
+  byId('mobileSceneBtn').addEventListener('click', function () {
+    var wrap = svg.parentElement;
+    var maxLeft = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+    wrap.scrollTo({
+      left: wrap.scrollLeft > 24 ? 0 : Math.min(maxLeft, Math.round(maxLeft / 2)),
+      behavior: 'smooth'
+    });
+  });
+
+  /* ---------- 状态刷新 ---------- */
+  function refreshAll() {
+    /* 计数全部从海龟的实际状态重新统计,杜绝放归/新增带来的不同步 */
+    state.fedCount = D.TURTLES.filter(function (t) { return !t.rescuedTurtle && t.fed; }).length;
+    state.medicated = D.TURTLES.filter(function (t) { return !t.wound && t._initWound; }).length;
+    byId('chipTurtles').textContent = D.TURTLES.length;
+    byId('chipClean').innerHTML = '🧹 清洗龟池 <b>' + state.cleaned + '/' + state.totals.spots + '</b>';
+    byId('chipMed').innerHTML = '💜 上药 <b>' + state.medicated + '/' + state.initWound + '</b>';
+    byId('chipFeed').innerHTML = '🍽️ 喂食 <b>' + state.fedCount + '/' + state.baseFeed + '</b>';
+    var poolLabel = poolDone() ? '✔ 已清洁'
+      : (state.cleaned === state.totals.spots ? '待加水' : '待清洗');
+    byId('chipPoolTop').textContent = poolLabel;
+    byId('chipMedTop').textContent = Math.max(0, state.initWound - state.medicated);
+    byId('chipFeedTop').textContent = Math.max(0, state.baseFeed - state.fedCount);
+
+    D.TURTLES.forEach(function (t) {
+      var g = turtleEl(t.id);
+      if (!g) return;
+      var healthy = !t.wound;
+      var tag = g.querySelector('.tag-name');
+      if (tag) tag.textContent = (t.releaseReady ? '🌊 ' : (healthy ? '✔ ' : '')) + t.name;
+      var title = g.querySelector('title');
+      if (title) title.textContent = t.name + ':' + (t.releaseReady ? '待放归' : needText(t)) + ' · ' + (t.fed ? '已喂' : '未喂');
+      g.classList.toggle('done', healthy);
+      g.classList.toggle('release-ready', !!t.releaseReady);
+    });
+    byId('toolRelease').disabled = !D.TURTLES.some(function (t) { return t.releaseReady; });
+    markTargets();
+    updateStoryCards();
+    checkAllDone();
+    updateMobileCare();
+  }
+
+  /* ---------- 护理任务完成庆祝 ---------- */
+  function checkAllDone() {
+    if (state.celebrationShown) return;
+    if (poolDone() && state.medicated === state.initWound && state.fedCount === state.baseFeed) {
+      state.celebrationShown = true;
+      showCelebration();
+    }
+  }
+
+  function showCelebration() {
+    var rain = byId('celebrationRain');
+    var emojis = ['🐢', '🫧', '💜', '🧽', '✨', '🥳', '💙', '🧹', '🦐', '🪼', '🦀', '🐣'];
+    var html = '';
+    for (var i = 0; i < 26; i++) {
+      html += '<span style="left:' + rand(2, 96).toFixed(1) + '%;font-size:' + Math.round(rand(16, 34)) + 'px;--dur:' + rand(2.6, 4.4).toFixed(1) + 's;--delay:-' + rand(0, 4).toFixed(1) + 's">' + emojis[i % emojis.length] + '</span>';
+    }
+    rain.innerHTML = html;
+    byId('celebration').hidden = false;
+  }
+
+  byId('celebrationBtn').addEventListener('click', function () {
+    byId('celebration').hidden = true;
+  });
+
+  /* ---------- 重置 ---------- */
+  byId('resetBtn').addEventListener('click', function () {
+    D.TURTLES.forEach(function (t) {
+      t.wound = t._initWound;
+      t.fed = false;
+    });
+    state.tool = null;
+    state.food = null;
+    state.cleaned = 0;
+    state.medicated = 0;
+    state.fedCount = 0;
+    state.cleanedSet = {};
+    state.water = 'full';
+    state.celebrationShown = false;
+    state.busy.clear();
+    byId('toolBrush').classList.remove('active');
+    byId('toolMed').classList.remove('active');
+    byId('toolFeed').classList.remove('active');
+    byId('toolRelease').classList.remove('active');
+    byId('toolBrush').setAttribute('aria-pressed', 'false');
+    byId('toolMed').setAttribute('aria-pressed', 'false');
+    byId('toolFeed').setAttribute('aria-pressed', 'false');
+    byId('toolRelease').setAttribute('aria-pressed', 'false');
+    svg.classList.remove('tool-brush', 'tool-med', 'tool-feed', 'tool-release', 'drained');
+    /* 位置恢复默认并清除拖动记录 */
+    try { window.localStorage.removeItem(POS_KEY); } catch (e) {}
+    D.TURTLES.forEach(function (t) {
+      if (t._initPos) { t.pos.x = t._initPos[0]; t.pos.y = t._initPos[1]; }
+    });
+    byId('foodPanel').hidden = true;
+    byId('btnDrain').disabled = false;
+    byId('btnFill').disabled = true;
+    byId('hintText').textContent = hintFor(null);
+    byId('celebration').hidden = true;
+    fx.innerHTML = '';
+    buildBeach();
+    buildSpots();
+    buildScene();
+    refreshAll();
+    toast('↺ 已重置,基地又需要你啦');
+  });
+
+  /* ---------- 档案弹窗 ---------- */
+  function openModal(t) {
+    var spec = speciesOf(t);
+    byId('modalPortrait').innerHTML = '<svg viewBox="-80 -45 165 100" aria-hidden="true">' +
+      R.turtleSVG(spec, {
+        uid: 'modal-' + t.id, id: 'modal-' + t.id, name: '',
+        x: 0, y: 0, scale: .95, facing: 1, tag: false, static: true,
+        wound: t.wound, woundPos: t.woundPos, juvenile: t.juvenile
+      }) +
+      '</svg>';
+    byId('modalTitle').textContent = t.name;
+    byId('modalChips').innerHTML =
+      '<span class="chip">' + spec.icon + ' ' + spec.name + '</span>' +
+      '<span class="badge ' + spec.statusClass + '">' + spec.status + '</span>' +
+      '<span class="badge ' + (t.wound ? 'pending' : 'healthy') + '">' + needText(t) + '</span>';
+    var growthHtml = '';
+    if (t.rescuedTurtle) {
+      var gi = Math.min(t.growth || 0, 3);
+      var info = D.GROWTH[gi];
+      growthHtml = t.releaseReady
+        ? '<li>🌊 已经长大成熟,可以放归大海了!</li>' +
+          '<li class="stage-note">📖 ' + info.note + '</li>'
+        : '<li>🌱 成长阶段:' + info.name + ' · 再喂 ' + (D.GROW_MAX - (t.growth || 0)) + ' 次可放归大海</li>' +
+          '<li class="stage-note">📖 ' + info.note + '</li>';
+    }
+    byId('modalFacts').innerHTML =
+      '<li>⚖️ 体重:' + t.weight + '(' + SIZE_LABEL[t.size] + ')</li>' +
+      '<li>🏠 所在池子:' + (POOL_NAMES[t.pool] || '—') + '</li>' +
+      '<li>🍽️ 今日餐点:' + FOODS[t.food].name + (t.fed ? '(已喂)' : '(还没喂)') + '</li>' +
+      '<li>📅 救助日期:' + t.rescued + '</li>' +
+      '<li>🍽️ 食性:' + spec.diet + '</li>' +
+      '<li>🏠 分布:' + spec.distribution + '</li>' +
+      growthHtml;
+    byId('modalStory').textContent = t.story;
+    var needEl = byId('modalNeed');
+    needEl.textContent = t.wound
+      ? '💚 它还需要:' + t.need + '。选择「高锰酸钾」帮它上药吧!'
+      : '🎉 它已经康复,正在池中安心休养。去帮帮其他伙伴吧!';
+    needEl.classList.toggle('ok', !t.wound);
+    byId('modal').hidden = false;
+    document.body.classList.add('no-scroll');
+    byId('modal').querySelector('.modal-close').focus();
+  }
+
+  function closeModal() {
+    byId('modal').hidden = true;
+    document.body.classList.remove('no-scroll');
+  }
+
+  byId('modal').addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]')) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!byId('nameModal').hidden) { confirmName(); return; }
+      if (!byId('quizModal').hidden) { closeQuiz(); return; }
+      closeModal();
+    }
+  });
+
+  /* ---------- 小海龟命名 ---------- */
+  byId('nameConfirm').addEventListener('click', confirmName);
+  byId('nameInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') confirmName();
+  });
+  byId('nameModal').addEventListener('click', function (e) {
+    if (e.target.closest('[data-nclose]')) confirmName();
+  });
+
+  /* ---------- 内容板块:救助档案 ---------- */
+  function storyPortraitSVG(t) {
+    return '<svg viewBox="-66 -38 140 80" aria-hidden="true">' +
+      R.turtleSVG(speciesOf(t), {
+        uid: 'story-' + t.id, id: 'story-' + t.id, name: '',
+        x: 0, y: 0, scale: .8, facing: 1, tag: false, static: true,
+        wound: t.wound, woundPos: t.woundPos, juvenile: t.juvenile
+      }) +
+      '</svg>';
+  }
+
+  function renderStories() {
+    byId('storyGrid').innerHTML = D.TURTLES.map(function (t) {
+      var spec = speciesOf(t);
+      return '<article class="story-card" id="story-' + t.id + '">' +
+        '<div class="story-portrait" data-portrait="' + t.id + '"></div>' +
+        '<div class="story-body">' +
+          '<div class="story-head"><h3>' + t.name + '</h3><span class="chip species-chip">' + spec.icon + ' ' + spec.name + '</span></div>' +
+          '<p class="story-date">📅 救助日期:' + t.rescued + ' · ⚖️ ' + t.weight + '</p>' +
+          '<p class="story-text">' + t.story + '</p>' +
+          '<p class="story-need" data-need="' + t.id + '"></p>' +
+        '</div>' +
+        '<span class="badge" data-badge="' + t.id + '"></span>' +
+      '</article>';
+    }).join('');
+    updateStoryCards();
+  }
+
+  /* 档案卡随照顾进度实时更新 */
+  function updateStoryCards() {
+    D.TURTLES.forEach(function (t) {
+      var card = byId('story-' + t.id);
+      if (!card) return;
+      var portrait = card.querySelector('[data-portrait]');
+      if (portrait) portrait.innerHTML = storyPortraitSVG(t);
+      var badge = card.querySelector('[data-badge]');
+      var needEl = card.querySelector('[data-need]');
+      if (t.rescuedTurtle) {
+        if (t.releaseReady) {
+          badge.textContent = '🌊 待放归';
+          badge.className = 'badge release';
+          needEl.textContent = '🌊 已经长大,点「放归大海」送它回家吧!';
+          needEl.className = 'story-need';
+          return;
+        }
+        var gi = Math.min(t.growth || 0, 3);
+        badge.textContent = D.GROWTH[gi].name;
+        badge.className = 'badge pending';
+        needEl.textContent = '🍼 再喂 ' + (D.GROW_MAX - (t.growth || 0)) + ' 次可放归大海' + (t.fed ? ' · 今日已喂 ✔' : ' · 今日还没喂');
+        needEl.className = 'story-need';
+        return;
+      }
+      var healthy = !t.wound;
+      badge.textContent = healthy ? '✔ 已康复' : needText(t);
+      badge.className = 'badge ' + (healthy ? 'healthy' : 'pending');
+      needEl.textContent = healthy
+        ? '🎉 康复中,安心休养'
+        : '💚 它需要:' + t.need + (t.fed ? ' · 今日已喂食 ✔' : ' · 今日还没喂食');
+      needEl.className = 'story-need' + (healthy ? ' ok' : '');
+    });
+  }
+
+  /* ---------- 内容板块:海龟小百科 ---------- */
+  function renderSpecies() {
+    byId('speciesGrid').innerHTML = D.SPECIES.map(function (s) {
+      var members = D.TURTLES.filter(function (t) { return t.species === s.id; });
+      return '<article class="species-card">' +
+        '<div class="species-top">' +
+          '<span class="species-emoji">' + s.icon + '</span>' +
+          '<div class="species-names"><h3>' + s.name + '</h3><p class="latin">' + s.latin + '</p></div>' +
+          '<span class="badge ' + s.statusClass + '">' + s.status + '</span>' +
+        '</div>' +
+        '<ul class="species-facts">' +
+          '<li>📏 ' + s.size + '</li>' +
+          '<li>🍽️ ' + s.diet + '</li>' +
+          '<li>🏠 ' + s.distribution + '</li>' +
+        '</ul>' +
+        '<div class="species-fact-box">💡 ' + s.fact + '</div>' +
+        (members.length
+          ? '<button class="species-link" data-species="' + s.id + '">🐢 基地住客:' + members.map(function (t) { return t.name; }).join('、') + ' →</button>'
+          : '') +
+      '</article>';
+    }).join('');
+  }
+
+  byId('speciesGrid').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.species-link') : null;
+    if (!btn) return;
+    var members = D.TURTLES.filter(function (t) { return t.species === btn.dataset.species; });
+    byId('scene').scrollIntoView({ behavior: 'smooth' });
+    members.forEach(function (t) {
+      var g = turtleEl(t.id);
+      if (g) {
+        g.classList.add('callout');
+        setTimeout(function () { g.classList.remove('callout'); }, 2200);
+      }
+    });
+  });
+
+  /* ---------- 内容板块:冷知识 + 保护行动 ---------- */
+  function renderFacts() {
+    byId('factStrip').innerHTML = D.FACTS.map(function (f) {
+      return '<span class="chip">' + f + '</span>';
+    }).join('');
+  }
+
+  function renderActions() {
+    byId('actionGrid').innerHTML = D.ACTIONS.map(function (a) {
+      return '<article class="action-card">' +
+        '<span class="action-icon">' + a.icon + '</span>' +
+        '<h3>' + a.title + '</h3>' +
+        '<p>' + a.desc + '</p>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ---------- 真实机构机会:卡片列表 ---------- */
+  function orgContactHtml(o) {
+    if (o.contactUrl) {
+      return '<a class="org-contact-link" href="' + o.contactUrl + '" target="_blank" rel="noopener">' + o.contact + ' ↗</a>';
+    }
+    return o.contact;
+  }
+
+  function renderOrgs() {
+    var orgs = window.OrgWorkspace ? window.OrgWorkspace.publicOrgs() : D.ORGS;
+    byId('orgGrid').innerHTML = orgs.map(function (o) {
+      var roles = (o.roles && o.roles.length)
+        ? '<ul class="org-roles">' + o.roles.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>'
+        : '';
+      return '<article class="org-card">' +
+        '<div class="org-top">' +
+          '<span class="org-icon">' + o.icon + '</span>' +
+          '<div class="org-head">' +
+            '<h3>' + o.org + '</h3>' +
+            '<div class="org-badges">' +
+              '<span class="badge org-type">' + o.type + '</span>' +
+              (o.status === 'open' ? '<span class="badge org-open">● 招募中</span>' : '<span class="badge org-closed">○ 已结束</span>') +
+              (o.managed ? '<span class="badge org-managed">机构自主更新</span>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<h4 class="org-opp">' + o.opportunity + '</h4>' +
+        roles +
+        '<ul class="org-meta">' +
+          '<li><b>📍 地点</b>' + o.location + '</li>' +
+          '<li><b>👥 年龄</b>' + o.age + '</li>' +
+          '<li><b>💰 费用</b>' + o.cost + '</li>' +
+          '<li><b>⏰ 时间</b>' + o.time + '</li>' +
+          '<li><b>🧰 内容</b>' + o.content + '</li>' +
+          '<li><b>🔢 招募</b>' + o.need + '</li>' +
+          '<li><b>📞 联系</b>' + orgContactHtml(o) + '</li>' +
+        '</ul>' +
+        '<p class="org-verified">' + (o.managed ? '🏛️ 机构自主更新于 ' : '✅ 信息核实于 ') + o.verified + '</p>' +
+      '</article>';
+    }).join('');
+  }
+  window.addEventListener('org-activities-updated', renderOrgs);
+
+  /* ---------- Take Action:参与方式问卷与推荐 ---------- */
+  var QUIZ_KEY = 'turtle-rescue-quiz';
+  var quiz = { step: 0, answers: {}, temp: [], resultMode: false };
+
+  function openQuiz() {
+    var saved = null;
+    try { saved = JSON.parse(window.localStorage.getItem(QUIZ_KEY) || 'null'); } catch (e) {}
+    if (saved && saved.animal) {
+      quiz = { step: 0, answers: saved, temp: [], resultMode: true };
+      renderQuizResult();
+    } else {
+      quiz = { step: 0, answers: {}, temp: [], resultMode: false };
+      renderQuizStep();
+    }
+    byId('quizModal').hidden = false;
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeQuiz() {
+    byId('quizModal').hidden = true;
+    document.body.classList.remove('no-scroll');
+  }
+
+  function renderQuizStep() {
+    var q = D.QUIZ.questions[quiz.step];
+    byId('quizProgress').style.width = ((quiz.step + 1) / D.QUIZ.questions.length * 100) + '%';
+    byId('quizCount').textContent = (quiz.step + 1) + '/' + D.QUIZ.questions.length;
+    byId('quizTitle').textContent = q.title;
+    byId('quizOptions').innerHTML = q.options.map(function (o) {
+      var sel = q.multi ? quiz.temp.indexOf(o.v) >= 0 : quiz.answers[q.id] === o.v;
+      return '<button class="quiz-chip' + (sel ? ' selected' : '') + '" data-v="' + o.v + '">' +
+        '<span class="quiz-chip-icon">' + o.icon + '</span>' + o.label + '</button>';
+    }).join('');
+    byId('quizBack').style.visibility = quiz.step === 0 ? 'hidden' : 'visible';
+    byId('quizBack').textContent = '← 上一步';
+    byId('quizNext').textContent = quiz.step === D.QUIZ.questions.length - 1 ? '看看推荐 ✨' : '下一步 →';
+  }
+
+  function quizNext() {
+    if (quiz.resultMode) { closeQuiz(); return; }
+    var q = D.QUIZ.questions[quiz.step];
+    if (q.multi) {
+      if (!quiz.temp.length) { toast('👆 至少选一个哦'); return; }
+      quiz.answers[q.id] = quiz.temp.slice();
+      quiz.temp = [];
+    } else {
+      if (!quiz.answers[q.id]) { toast('👆 请先选择一个'); return; }
+    }
+    if (quiz.step >= D.QUIZ.questions.length - 1) {
+      try { window.localStorage.setItem(QUIZ_KEY, JSON.stringify(quiz.answers)); } catch (e) {}
+      quiz.resultMode = true;
+      renderQuizResult();
+      return;
+    }
+    quiz.step++;
+    renderQuizStep();
+  }
+
+  function quizBack() {
+    if (quiz.resultMode) {
+      quiz = { step: 0, answers: {}, temp: [], resultMode: false };
+      try { window.localStorage.removeItem(QUIZ_KEY); } catch (e) {}
+      renderQuizStep();
+      return;
+    }
+    if (quiz.step === 0) return;
+    quiz.step--;
+    quiz.temp = [];
+    renderQuizStep();
+  }
+
+  function regionSearchHint() {
+    var r = quiz.answers.region;
+    if (r === 'coastal-north') return '环渤海 海龟保护 / 海洋保护 NGO';
+    if (r === 'coastal-east') return '江浙沪闽 海龟保护协会 / 净滩组织';
+    if (r === 'coastal-south') return '广东/海南 海龟保护区 / 海洋公益组织';
+    if (r === 'inland') return '你所在城市 动物救助站 / 野生动物保护协会';
+    if (r === 'hkmo-tw') return '香港/澳门/台湾 海龟保育组织';
+    return '你所在国家 animal rescue / sea turtle conservation';
+  }
+
+  function quizScore() {
+    var ans = quiz.answers;
+    var limits = (ans.limit || []).filter(function (l) { return l !== 'none'; });
+    return D.QUIZ.activities.map(function (a) {
+      var score = 0, why = [];
+      if (a.animals.indexOf(ans.animal) >= 0) { score += 2; why.push('🦎 动物兴趣匹配'); }
+      else if (a.animals.indexOf('any') >= 0) { score += 1; }
+      var wayHit = (ans.way || []).some(function (w) { return a.ways.indexOf(w) >= 0; });
+      if (wayHit) { score += 2; why.push('🙌 参与方式匹配'); }
+      else if ((ans.way || []).length) { score -= 2; } // 选了参与方式但不匹配:降权
+      if (a.regions.indexOf('any') >= 0) { score += 1; }
+      else if (a.regions.indexOf(ans.region) >= 0) { score += 2; why.push('📍 适合你的地区'); }
+      else { score -= 1; }
+      if (D.QUIZ.timeRank[ans.time] >= a.time) { score += 1; why.push('⏰ 时间投入合适'); }
+      else { score -= 1; }
+      var bad = limits.filter(function (l) { return a.badLimits.indexOf(l) >= 0; });
+      if (bad.length) score -= 5;
+      if (limits.indexOf('minor') >= 0 && a.id === 'school') { score += 2; why.push('🎒 未成年人友好'); }
+      if ((a.id === 'micro' || a.id === 'online') && score < 3) score += 1; // 兜底:分数过低时保证可选项
+      return { a: a, score: score, why: why };
+    }).sort(function (x, y) { return y.score - x.score; }).slice(0, 4);
+  }
+
+  /* 用同一套标签给真实机构机会打分 */
+  function orgScore() {
+    var ans = quiz.answers;
+    var limits = (ans.limit || []).filter(function (l) { return l !== 'none'; });
+    var publicOrgs = window.OrgWorkspace ? window.OrgWorkspace.publicOrgs() : D.ORGS;
+    return publicOrgs.filter(function (o) { return o.status === 'open'; }).map(function (o) {
+      var score = 0, why = [];
+      if (o.animals.indexOf(ans.animal) >= 0) { score += 2; why.push('🦎 动物兴趣匹配'); }
+      else if (o.animals.indexOf('any') >= 0) { score += 1; }
+      var wayHit = (ans.way || []).some(function (w) { return o.ways.indexOf(w) >= 0; });
+      if (wayHit) { score += 1; why.push('🙌 参与方式匹配'); }
+      if (o.regions.indexOf(ans.region) >= 0) { score += 3; why.push('📍 就在你的地区'); }
+      else { score -= 2; }
+      if (D.QUIZ.timeRank[ans.time] >= o.timeReq) { score += 1; why.push('⏰ 时间投入合适'); }
+      var bad = limits.filter(function (l) { return o.badLimits.indexOf(l) >= 0; });
+      if (bad.length) score -= 5;
+      return { o: o, score: score, why: why };
+    }).filter(function (r) { return r.score >= 2; })
+      .sort(function (x, y) { return y.score - x.score; })
+      .slice(0, 3);
+  }
+
+  /* 问卷结果底部:展示匹配的真实机构机会 */
+  function orgMatchesHtml() {
+    var list = orgScore();
+    if (!list.length) {
+      return '<div class="quiz-note">🔍 数据库中的机会暂时没有完全匹配你的选择。你可以先搜索「' + regionSearchHint() + '」找到当地组织,或在「保护行动」板块浏览全部机构信息。</div>';
+    }
+    return '<div class="org-match-head">📮 匹配你的真实机会</div>' + list.map(function (r) {
+      return '<div class="org-match-card">' +
+        '<div class="org-match-top">' +
+          '<span class="org-icon">' + r.o.icon + '</span>' +
+          '<div>' +
+            '<h3>' + r.o.org + ' · ' + r.o.opportunity + '</h3>' +
+            '<p class="org-match-loc">📍 ' + r.o.location + ' · ⏰ ' + r.o.time + ' · 💰 ' + r.o.cost + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="match-chips">' + r.why.map(function (w) { return '<span class="chip">' + w + '</span>'; }).join('') + '</div>' +
+        '<p class="org-match-contact">📞 ' + orgContactHtml(r.o) + '</p>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderQuizResult() {
+    var top = quizScore();
+    byId('quizProgress').style.width = '100%';
+    byId('quizCount').textContent = '完成';
+    byId('quizTitle').textContent = '为你推荐的参与方式';
+    byId('quizOptions').innerHTML = top.map(function (r) {
+      return '<div class="result-card">' +
+        '<div class="result-head"><span class="result-icon">' + r.a.icon + '</span><h3>' + r.a.title + '</h3></div>' +
+        '<p>' + r.a.desc + '</p>' +
+        (r.why.length ? '<div class="match-chips">' + r.why.map(function (w) { return '<span class="chip">' + w + '</span>'; }).join('') + '</div>' : '') +
+        '</div>';
+    }).join('') + orgMatchesHtml();
+    byId('quizBack').style.visibility = 'visible';
+    byId('quizBack').textContent = '↺ 重新测试';
+    byId('quizNext').textContent = '完成 ✓';
+  }
+
+  byId('quizOptions').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.quiz-chip') : null;
+    if (!btn) return;
+    var q = D.QUIZ.questions[quiz.step];
+    var v = btn.dataset.v;
+    if (q.multi) {
+      if (q.id === 'limit') {
+        if (v === 'none') quiz.temp = ['none'];
+        else {
+          var ni = quiz.temp.indexOf('none');
+          if (ni >= 0) quiz.temp.splice(ni, 1);
+          var i2 = quiz.temp.indexOf(v);
+          if (i2 >= 0) quiz.temp.splice(i2, 1); else quiz.temp.push(v);
+        }
+      } else {
+        var i = quiz.temp.indexOf(v);
+        if (i >= 0) quiz.temp.splice(i, 1); else quiz.temp.push(v);
+      }
+    } else {
+      quiz.answers[q.id] = v;
+    }
+    renderQuizStep();
+  });
+
+  byId('quizNext').addEventListener('click', quizNext);
+  byId('quizBack').addEventListener('click', quizBack);
+  byId('takeActionBtn').addEventListener('click', openQuiz);
+  byId('takeActionNav').addEventListener('click', function (e) {
+    e.preventDefault();
+    openQuiz();
+  });
+  byId('quizModal').addEventListener('click', function (e) {
+    if (e.target.closest('[data-qclose]')) closeQuiz();
+  });
+
+  /* ---------- 提示与初始化 ---------- */
+  function toast(msg) {
+    var box = byId('toasts');
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2700);
+  }
+
+  byId('hintClose').addEventListener('click', function () {
+    byId('sceneHint').classList.add('hidden');
+  });
+
+  byId('clearSave').addEventListener('click', function () {
+    if (confirm('确定要清空本机保存的救助记录吗?被救助的小海龟会从幼龟池里消失。')) {
+      try { window.localStorage.removeItem(STORE_KEY); } catch (e) {}
+      location.reload();
+    }
+  });
+
+  [
+    { id: 'waveN', x0: 52, y: 166, amp: 8, seg: 9 },
+    { id: 'waveS', x0: 356, y: 166, amp: 8, seg: 9 },
+    { id: 'waveB', x0: 52, y: 486, amp: 9, seg: 12 },
+    { id: 'waveX', x0: 496, y: 486, amp: 9, seg: 13 }
+  ].forEach(function (w) {
+    document.getElementById(w.id).setAttribute('d', waveD(w.x0, w.y, w.amp, w.seg));
+  });
+
+  /* 访问计数 +1(放归的海龟按访问次数洄游归来产卵),并清理过旧记录 */
+  saveVisits(loadVisits() + 1);
+  var savedAll = loadSaved();
+  if (savedAll.length > 15) saveHatchlings(savedAll.slice(savedAll.length - 15));
+
+  /* 读取本机保存的救助记录:后来的访客能看到之前救下的小海龟(已放归的除外) */
+  activeSaved().forEach(function (entry, i) {
+    D.TURTLES.push(makeRescuedTurtle(entry, i));
+  });
+  D.TURTLES.forEach(function (t) {
+    t._initWound = t.wound;
+    t._initPos = [t.pos.x, t.pos.y];
+  });
+  state.initWound = D.TURTLES.filter(function (t) { return t._initWound; }).length;
+  state.baseFeed = D.TURTLES.filter(function (t) { return !t.rescuedTurtle; }).length;
+
+  /* 恢复上次拖动摆放的位置(仅当仍在原池范围内) */
+  var posMap = loadPositions();
+  D.TURTLES.forEach(function (t) {
+    var p = posMap[t.id];
+    var b = POOL_BOUNDS[t.pool];
+    if (p && b && p[0] >= b.x0 && p[0] <= b.x1 && p[1] >= b.y0 && p[1] <= b.y1) {
+      t.pos.x = p[0];
+      t.pos.y = p[1];
+    }
+  });
+
+  buildBeach();
+  buildSpots();
+  buildScene();
+  renderStories();
+  renderSpecies();
+  renderFacts();
+  renderActions();
+  renderOrgs();
+  refreshAll();
+  setTimeout(function () { toast('🐢 欢迎来到海龟救助站!'); }, 600);
+
+  /* 调试接口(供自动化测试使用) */
+  window.TurtleApp = {
+    _state: state,
+    _load: loadSaved,
+    _save: saveHatchlings,
+    _rescue: rescueHatchling,
+    _buildBeach: buildBeach,
+    _grow: growRescued,
+    _confirm: confirmName,
+    _refresh: refreshAll,
+    _release: doRelease,
+    _clamp: clampToPool,
+    _click: handleSceneClick,
+    _lay: handleMother,
+    _quizSet: function (answers) { quiz.answers = answers; },
+    _quizScore: quizScore,
+    _orgScore: orgScore,
+    _pending: function () { return pendingRescue; }
+  };
+})();
+
+</script>
+</body>
+</html>
